@@ -1,0 +1,129 @@
+
+/* ==========================================
+   MEDORA 2.0 — GLOBAL DESIGN SYSTEM
+   Caramel • Walnut • Espresso • Sage
+========================================== */
+
+:root {
+  /* Brand Colors */
+  --color-caramel: #A77B5A;
+  --color-walnut: #80563D;
+  --color-espresso: #563B2D;
+
+  /* Background Colors */
+  --color-warm-white: #FFFCF6;
+  --color-vanilla: #F4EDE1;
+  --color-oat-beige: #E9E0D3;
+  --color-bg: #F2F8F2;
+  --color-soft-mint: #E5F1E5;
+
+  /* Sage Accents */
+  --color-sage: #6B8F71;
+  --color-sage-dark: #3E5F44;
+  --color-sage-light: #DCEADB;
+
+  /* Text */
+  --color-text-main: #2C241E;
+  --color-text-muted: #6E6259;
+  --color-text-light: #9B8C80;
+
+  /* Borders */
+  --color-border: #E2D7C8;
+  --color-border-subtle: #ECE4D9;
+
+  /* Cards */
+  --color-card-bg: #FFFFFF;
+  --color-card-alt: #FCFAF6;
+
+  /* Status Colors */
+  --status-success-bg: #E7F6EC;
+  --status-success-text: #1B5E20;
+  --status-success-border: #A3D9B1;
+
+  --status-warning-bg: #FFF7E6;
+  --status-warning-text: #B76E00;
+  --status-warning-border: #FFE0A3;
+
+  --status-danger-bg: #FDE8E8;
+  --status-danger-text: #B3261E;
+  --status-danger-border: #F5B5B5;
+
+  --status-info-bg: #E8F4FD;
+  --status-info-text: #026AA7;
+  --status-info-border: #B2D8F8;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(86, 59, 45, 0.04);
+  --shadow-sm: 0 2px 6px rgba(86, 59, 45, 0.06);
+  --shadow-md: 0 6px 16px rgba(86, 59, 45, 0.08);
+  --shadow-lg: 0 14px 32px rgba(86, 59, 45, 0.10);
+
+  font-family: "Inter", "Segoe UI", sans-serif;
+  color: var(--color-text-main);
+  background: var(--color-bg);
+}
+
+/* GLOBAL RESET */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  color: var(--color-text-main);
+  background: var(--color-bg);
+  font-family: "Inter", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+  width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+input,
+textarea,
+select {
+  color: var(--color-text-main);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--color-sage-light);
+  color: var(--color-espresso);
+}
