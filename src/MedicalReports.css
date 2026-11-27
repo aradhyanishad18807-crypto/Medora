@@ -898,3 +898,106 @@
   cursor: pointer;
   padding: 2px;
 }
+/* MEDICAL REPORTS - SAGE GREEN BANNER */
+
+.medical-reports-page .mr-heading {
+  background: #6B8F71 !important;
+  color: #FFFFFF !important;
+}
+
+.medical-reports-page .mr-heading h1,
+.medical-reports-page .mr-heading h2,
+.medical-reports-page .mr-heading p,
+.medical-reports-page .mr-heading span {
+  color: #FFFFFF !important;
+}
+/* MEDORA - MEDICAL REPORTS SAGE GREEN BANNER */
+
+.reports-page .reports-header {
+  background: #0d2311 !important;
+  padding: 25px 28px !important;
+  border-radius: 18px !important;
+  color: #FFFFFF !important;
+}
+
+.reports-page .reports-header h1,
+.reports-page .reports-header p,
+.reports-page .reports-header .reports-eyebrow {
+  color: #FFFFFF !important;
+}
+
+/* Upload button */
+.reports-page .reports-header .reports-upload-btn {
+  background: #FFFCF6 !important;
+  color: #563B2D !important;
+  border: 1px solid #241D18 !important;
+  border-radius: 12px;
+}
+
+/* Same website font */
+.reports-page .reports-header h1 {
+  font-family: inherit !important;
+}
+/* PREMIUM MEDICAL STICKERS */
+.reports-page .reports-header {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate;
+}
+
+.reports-page .reports-header::before {
+  content: "✚";
+  position: absolute;
+  right: 35px;
+  top: 12px;
+  font-size: 85px;
+  font-weight: 900;
+  color: rgba(255, 252, 246, 0.13);
+  transform: rotate(-12deg);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.reports-page .reports-header::after {
+  content: "✦ HEALTH VAULT";
+  position: absolute;
+  right: 28px;
+  bottom: 12px;
+  background: #FFFCF6;
+  color: #563B2D;
+  border: 1px solid #563B2D;
+  border-radius: 30px;
+  padding: 7px 13px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  pointer-events: none;
+}/* PREMIUM MEDICAL REPORTS BANNER */
+
+.reports-page .reports-header {
+  position: relative !important;
+  overflow: hidden !important;
+  background: linear-gradient(120deg, #45674e, #213e2a) !important;
+  border-radius: 20px !important;
+  padding: 28px !important;
+  color: #FFFFFF !important;
+}
+
+/* Banner text */
+.reports-page .reports-header h1,
+.reports-page .reports-header p,
+.reports-page .reports-header .reports-eyebrow {
+  color: #FFFFFF !important;
+  position: relative;
+  z-index: 2;
+}
+
+/* Upload button */
+.reports-page .reports-header .reports-upload-btn {
+  position: relative;
+  z-index: 3;
+  background: #FFFCF6 !important;
+  color: #563B2D !important;
+  border: 1px solid #241D18 !important;
+}

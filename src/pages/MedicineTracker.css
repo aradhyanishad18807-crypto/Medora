@@ -1047,3 +1047,190 @@
     grid-column: auto;
   }
 }
+
+/* ==========================================
+   MEDORA MEDICINE TRACKER - FINAL THEME
+   Layout and functionality unchanged
+========================================== */
+
+.medicine-tracker-page {
+  --mt-espresso: #563B2D;
+  --mt-walnut: #80563D;
+  --mt-caramel: #A77B5A;
+  --mt-mint: #E5F1E5;
+  --mt-mint-dark: #557F60;
+  --mt-mint-pale: #F2F8F2;
+  --mt-cream: #FFFCF6;
+  --mt-vanilla: #F4EDE1;
+  --mt-oat: #E9E0D3;
+  --mt-ink: #000000;
+  --mt-muted: #000000;
+  --mt-border: #241D18;
+
+  background: #F2F8F2 !important;
+  color: #000000 !important;
+}
+
+/* All cards and section borders */
+.medicine-tracker-page .mt-method-section,
+.medicine-tracker-page .mt-active-section,
+.medicine-tracker-page .mt-history-section,
+.medicine-tracker-page .mt-sound-section,
+.medicine-tracker-page .mt-voice-panel,
+.medicine-tracker-page .mt-method-card,
+.medicine-tracker-page .mt-medicine-card,
+.medicine-tracker-page .mt-history-row,
+.medicine-tracker-page .mt-sound-option,
+.medicine-tracker-page .mt-empty,
+.medicine-tracker-page .mt-history-empty,
+.medicine-tracker-page .mt-wizard-modal,
+.medicine-tracker-page .mt-review-modal {
+  border: 1px solid #241D18 !important;
+}
+
+/* Keep cream and mint card backgrounds */
+.medicine-tracker-page .mt-method-section,
+.medicine-tracker-page .mt-active-section,
+.medicine-tracker-page .mt-history-section,
+.medicine-tracker-page .mt-sound-section,
+.medicine-tracker-page .mt-voice-panel,
+.medicine-tracker-page .mt-wizard-modal,
+.medicine-tracker-page .mt-review-modal {
+  background-color: #FFFCF6 !important;
+}
+
+.medicine-tracker-page .mt-method-card,
+.medicine-tracker-page .mt-medicine-card,
+.medicine-tracker-page .mt-history-row,
+.medicine-tracker-page .mt-sound-option,
+.medicine-tracker-page .mt-empty,
+.medicine-tracker-page .mt-history-empty {
+  background-color: #FFFCF6 !important;
+}
+
+/* All small text and descriptions black */
+.medicine-tracker-page small,
+.medicine-tracker-page p,
+.medicine-tracker-page label,
+.medicine-tracker-page .mt-eyebrow,
+.medicine-tracker-page .mt-dose-text,
+.medicine-tracker-page .mt-medicine-meta span,
+.medicine-tracker-page .mt-dose-row > span,
+.medicine-tracker-page .mt-history-status,
+.medicine-tracker-page .mt-history-row strong,
+.medicine-tracker-page .mt-history-row small,
+.medicine-tracker-page .mt-note-text,
+.medicine-tracker-page .mt-sound-note,
+.medicine-tracker-page .mt-transcript span,
+.medicine-tracker-page .mt-count,
+.medicine-tracker-page .mt-notification-control {
+  color: #000000 !important;
+}
+
+/* Headings */
+.medicine-tracker-page h1,
+.medicine-tracker-page h2,
+.medicine-tracker-page h3,
+.medicine-tracker-page strong {
+  color: #563B2D;
+}
+
+/* Sage green buttons */
+.medicine-tracker-page .mt-primary-btn,
+.medicine-tracker-page .mt-voice-btn {
+  background: #557F60 !important;
+  border-color: #557F60 !important;
+  color: #FFFFFF !important;
+}
+
+.medicine-tracker-page .mt-primary-btn:hover,
+.medicine-tracker-page .mt-voice-btn:hover {
+  background: #456B50 !important;
+}
+
+/* Input fields */
+.medicine-tracker-page input:not([type="file"]),
+.medicine-tracker-page select,
+.medicine-tracker-page textarea {
+  border-color: #241D18 !important;
+  color: #000000 !important;
+  background: #FFFCF6 !important;
+}
+
+/* Outline buttons */
+.medicine-tracker-page .mt-outline-btn {
+  border-color: #241D18 !important;
+  color: #563B2D !important;
+  background: #FFFCF6 !important;
+}
+
+/* Reminder and history details */
+.medicine-tracker-page .mt-dose-row,
+.medicine-tracker-page .mt-history-row {
+  color: #000000;
+}
+
+/* Preserve selected sound indication */
+.medicine-tracker-page .mt-sound-option.selected {
+  background: #E5F1E5 !important;
+  border-color: #241D18 !important;
+}
+/* =====================================
+   MEDORA - MEDICINE TRACKER FINAL FIX
+===================================== */
+
+/* Sage Green Banner */
+.medicine-tracker-page .mt-heading {
+  background: #3c6142 !important;
+  padding: 25px 28px !important;
+  border-radius: 18px !important;
+  color: #FFFFFF !important;
+}
+
+/* Banner heading and description */
+.medicine-tracker-page .mt-heading h1,
+.medicine-tracker-page .mt-heading p,
+.medicine-tracker-page .mt-heading .mt-eyebrow,
+.medicine-tracker-page .mt-heading .mt-notification-control,
+.medicine-tracker-page .mt-heading .mt-notification-control span {
+  color: #FFFFFF !important;
+}
+
+/* Banner button */
+.medicine-tracker-page .mt-heading > button,
+.medicine-tracker-page .mt-heading > .mt-primary-btn {
+  background: #FFFCF6 !important;
+  color: #563B2D !important;
+  border: 1px solid #241D18 !important;
+}
+
+/* All medicine and method cards - Mint Green */
+.medicine-tracker-page .mt-method-card,
+.medicine-tracker-page .mt-medicine-card,
+.medicine-tracker-page .mt-sound-option,
+.medicine-tracker-page .mt-history-row {
+  background: #E5F1E5 !important;
+  border: 1.5px solid #241D18 !important;
+}
+
+/* Card text black */
+.medicine-tracker-page .mt-method-card *,
+.medicine-tracker-page .mt-medicine-card *,
+.medicine-tracker-page .mt-sound-option *,
+.medicine-tracker-page .mt-history-row * {
+  color: #000000;
+}
+
+/* Selected cards */
+.medicine-tracker-page .mt-method-card.selected,
+.medicine-tracker-page .mt-sound-option.selected {
+  background: #D5E8D5 !important;
+  border-color: #241D18 !important;
+}
+
+/* Same font family as rest of tracker */
+.medicine-tracker-page .mt-heading h1,
+.medicine-tracker-page .mt-section-heading h2,
+.medicine-tracker-page .mt-sound-heading h2 {
+  font-family: inherit !important;
+}

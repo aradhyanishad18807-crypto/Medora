@@ -2,9 +2,13 @@
 import { useState, useRef, useEffect } from "react";
 import {
   Pill, Clock, Camera, Mic, Square, Type,
-  ListChecks, Plus, CheckCircle2, Trash2, ImagePlus
+  ListChecks, Plus, CheckCircle2, Trash2, ImagePlus, Bell
 } from "lucide-react";
-
+const SOUNDS = {
+  pop: "/sounds/pop.mp3",
+  bell: "/sounds/bell.mp3",
+  chime: "/sounds/chime.mp3",
+};
 export default function RemindersTab({
   language = "English",
   reminders = [],
@@ -93,7 +97,47 @@ export default function RemindersTab({
   const audioChunksRef = useRef([]);
   const streamRef = useRef(null);
   const photoInputRef = useRef(null);
+const [alarm, setAlarm] = useState(null);
+const firedRef = useRef(new Set());
+const remindersRef = useRef(reminders);
 
+useEffect(() => { remindersRef.current = reminders; }, [reminders]);
+
+const fireAlarm = (r) => {
+  setAlarm(r);
+  const key = localStorage.getItem("medoraSound") || "pop";
+  const a = new Audio(r.audio || SOUNDS[key] || SOUNDS.pop); // voice reminder ho to wahi bajegi
+  a.play().catch(() => {});
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("Medora 💊 " + r.title, { body: r.detail });
+  }
+};
+
+const enableAlerts = async () => {
+  if ("Notification" in window && Notification.permission === "default") {
+    await Notification.requestPermission();
+  }
+  const a = new Audio(SOUNDS.pop);   // browser ki autoplay lock kholne ke liye
+  a.volume = 0;
+  a.play().then(() => a.pause()).catch(() => {});
+};
+
+useEffect(() => {
+  const tick = () => {
+    const now = new Date();
+    const hhmm = now.toTimeString().slice(0, 5);   // "14:30"
+    const today = now.toDateString();
+    remindersRef.current.forEach((r) => {
+      const key = r.id + today;
+      if (r.time === hhmm && !r.taken && !firedRef.current.has(key)) {
+        firedRef.current.add(key);
+        fireAlarm(r);
+      }
+    });
+  };
+  const t = setInterval(tick, 5000);
+  return () => clearInterval(t);
+}, []);
   const instructions = [
     { id: "before", label: words.before },
     { id: "after", label: words.after },
@@ -109,14 +153,10 @@ export default function RemindersTab({
   };
 
   useEffect(() => {
-    return () => {
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach(track => track.stop());
-      }
-      if (remPhoto) URL.revokeObjectURL(remPhoto);
-      if (audioUrl) URL.revokeObjectURL(audioUrl);
-    };
-  }, [remPhoto, audioUrl]);
+  return () => {
+    streamRef.current?.getTracks().forEach(t => t.stop());
+  };
+}, []);
 
   const startRecording = async () => {
     try {
@@ -182,6 +222,7 @@ export default function RemindersTab({
 
   const handleAddReminder = (event) => {
     event.preventDefault();
+    enableAlerts();   // Save click = user gesture, isse permission aur sound unlock ho jaate hain
     setError("");
 
     if (!remTitle.trim()) {
@@ -260,6 +301,24 @@ export default function RemindersTab({
 
   return (
     <div className="section-stack">
+      {alarm && (
+  <div style={{
+    position: "fixed", inset: 0, background: "rgba(0,0,0,.5)",
+    display: "flex", alignItems: "center", justifyContent: "center", zIndex: 9999
+  }}>
+    <div style={{ background: "#fff", padding: 28, borderRadius: 16, textAlign: "center", minWidth: 280 }}>
+      <Bell size={36} />
+      <h3>💊 {alarm.title}</h3>
+      <p>{alarm.detail} • {alarm.time}</p>
+      <button className="primary-btn" onClick={() => { toggleTaken(alarm.id); setAlarm(null); }}>
+        {words.taken}
+      </button>
+      <button className="primary-btn" style={{ marginLeft: 8 }} onClick={() => setAlarm(null)}>
+        OK
+      </button>
+    </div>
+  </div>
+)}
 
       {/* Create Reminder */}
       <div className="card-box">

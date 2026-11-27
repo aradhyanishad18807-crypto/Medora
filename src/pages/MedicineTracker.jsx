@@ -69,6 +69,29 @@ const formatTime = (time) => {
   return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${suffix}`;
 };
 
+const NOTIFIED_STORE = "medora_notified_reminders";
+
+const getNotifiedReminders = () => {
+  try {
+    return JSON.parse(localStorage.getItem(NOTIFIED_STORE) || "[]");
+  } catch {
+    return [];
+  }
+};
+
+const isWeeklyReminderDay = (startDate, currentDate) => {
+  if (!startDate) return true;
+
+  const start = new Date(`${startDate}T00:00:00`);
+  const current = new Date(`${currentDate}T00:00:00`);
+
+  const difference = Math.floor(
+    (current - start) / 86400000
+  );
+
+  return difference >= 0 && difference % 7 === 0;
+};
+
 // Convert custom duration into days.
 const normalizeDuration = (value) => {
   const match = String(value).trim().match(
@@ -277,6 +300,99 @@ export default function MedicineTracker({ language = "English" }) {
     localStorage.setItem(STORE, JSON.stringify(medicines));
     window.dispatchEvent(new Event("medora-medicines-updated"));
   }, [medicines]);
+
+// MEDORA automatic medicine reminder scheduler
+useEffect(() => {
+  const checkReminders = () => {
+    if (!("Notification" in window)) return;
+    if (Notification.permission !== "granted") return;
+
+    const now = new Date();
+
+    const currentDate = todayKey();
+
+    const currentTime =
+      `${String(now.getHours()).padStart(2, "0")}:` +
+      `${String(now.getMinutes()).padStart(2, "0")}`;
+
+    const notified = getNotifiedReminders();
+
+    let updatedNotified = false;
+
+    medicines.forEach((medicine) => {
+      // Skip expired medicines
+      if (medicine.endDate && medicine.endDate < currentDate) {
+        return;
+      }
+
+      // Skip medicines that have not started
+      if (medicine.startDate && medicine.startDate > currentDate) {
+        return;
+      }
+
+      // Weekly schedule
+      if (
+        medicine.frequency === "Weekly" &&
+        !isWeeklyReminderDay(medicine.startDate, currentDate)
+      ) {
+        return;
+      }
+
+      const times = medicine.times?.length
+        ? medicine.times
+        : [medicine.time];
+
+      times.forEach((time) => {
+        if (!time || time !== currentTime) return;
+
+        // Skip if already taken
+        const taken = (medicine.history || []).some(
+          (entry) =>
+            entry.date === currentDate &&
+            entry.time === time &&
+            entry.status === "Taken"
+        );
+
+        if (taken) return;
+
+        const reminderKey =
+          `${medicine.id}_${currentDate}_${time}`;
+
+        // Prevent duplicate notifications
+        if (notified.includes(reminderKey)) return;
+
+        try {
+          new Notification("MEDORA - Medicine Reminder", {
+            body: `Time to take ${medicine.name} (${medicine.dose}).`,
+            icon: "/favicon.ico",
+            tag: reminderKey
+          });
+
+          notified.push(reminderKey);
+          updatedNotified = true;
+        } catch (error) {
+          console.error("Reminder notification failed:", error);
+        }
+      });
+    });
+
+    if (updatedNotified) {
+      // Keep only recent notification records
+      localStorage.setItem(
+        NOTIFIED_STORE,
+        JSON.stringify(notified.slice(-500))
+      );
+    }
+  };
+
+  // Check immediately and then every 15 seconds
+  checkReminders();
+
+  const interval = window.setInterval(checkReminders, 15000);
+
+  return () => window.clearInterval(interval);
+}, [medicines]);
+
 
   useEffect(() => {
     return () => {
@@ -764,7 +880,9 @@ export default function MedicineTracker({ language = "English" }) {
                 const permission = await Notification.requestPermission();
 
                 if (permission === "granted") {
-                  setMessage("Browser notification permission enabled. Scheduled reminders are not yet configured.");
+              if (permission === "granted") {
+  setMessage("Notifications enabled! MEDORA will remind you at your scheduled medicine times while the website is open.");
+}
                 } else {
                   setMessage("Please allow notifications in browser settings.");
                 }

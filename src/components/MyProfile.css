@@ -125,3 +125,318 @@
     padding: 15px;
   }
 }
+
+/* ===== MEDORA MY PROFILE PREMIUM THEME ===== */
+
+/* DARK SAGE GREEN PROFILE BANNER */
+.my-profile .profile-heading {
+  background: linear-gradient(120deg, #557F60, #365B43) !important;
+  padding: 26px 30px !important;
+  border-radius: 20px !important;
+  color: #FFFCF6 !important;
+  margin-bottom: 24px !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.my-profile .profile-heading h2,
+.my-profile .profile-heading p {
+  color: #FFFCF6 !important;
+  position: relative;
+  z-index: 2;
+}
+
+.my-profile .profile-heading h2 {
+  font-family: inherit !important;
+  font-weight: 800 !important;
+}
+
+/* PROFILE MAIN CARD */
+.my-profile .profile-card {
+  background: #FFFCF6 !important;
+  border: 1.5px solid #563B2D !important;
+  border-radius: 20px !important;
+}
+
+/* PROFILE SECTIONS */
+.my-profile .profile-section {
+  background: #E5F1E5 !important;
+  border: 1px solid #563B2D !important;
+  border-radius: 16px !important;
+  padding: 20px !important;
+  margin-bottom: 20px !important;
+}
+
+.my-profile .profile-section h3 {
+  color: #563B2D !important;
+  font-weight: 800 !important;
+}
+
+/* PROFILE PHOTO AREA */
+.my-profile .profile-photo-section {
+  background: #DCEBDD !important;
+  border: 1px solid #563B2D !important;
+  border-radius: 16px !important;
+  padding: 18px !important;
+}
+
+.my-profile .profile-photo-section h3,
+.my-profile .profile-photo-section p {
+  color: #241D18 !important;
+}
+
+/* INPUT FIELDS */
+.my-profile .profile-field label {
+  color: #563B2D !important;
+  font-weight: 700 !important;
+}
+
+.my-profile .profile-field p,
+.my-profile .profile-field input,
+.my-profile .profile-field textarea {
+  color: #000000 !important;
+  background: #FFFCF6 !important;
+  border: 1px solid #563B2D !important;
+  border-radius: 9px !important;
+}
+
+/* REPORTS & MEDICINES */
+.my-profile .profile-records-section {
+  background: #E5F1E5 !important;
+}
+
+.my-profile .profile-records-subtitle {
+  color: #241D18 !important;
+}
+
+.my-profile .profile-record-item {
+  background: #FFFCF6 !important;
+  border: 1.5px solid #563B2D !important;
+  border-radius: 13px !important;
+  padding: 14px !important;
+}
+
+.my-profile .profile-record-item strong,
+.my-profile .profile-record-item p,
+.my-profile .profile-record-item span {
+  color: #241D18 !important;
+}
+
+.my-profile .profile-record-icon {
+  background: #DCEBDD !important;
+  color: #365B43 !important;
+}
+
+.my-profile .profile-record-empty {
+  background: #FFFCF6 !important;
+  border: 1px dashed #563B2D !important;
+  border-radius: 13px !important;
+  color: #241D18 !important;
+}
+
+/* BUTTONS */
+.my-profile .profile-actions button {
+  background: #557F60 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #241D18 !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+}
+
+.my-profile .profile-actions .cancel-btn {
+  background: #FFFCF6 !important;
+  color: #563B2D !important;
+}
+
+/* ===== MEDORA | COMPACT PREMIUM PROFILE ===== */
+
+/* DARK SAGE BANNER */
+.my-profile .profile-heading {
+  background: linear-gradient(115deg, #496D52, #365640) !important;
+  padding: 20px 25px !important;
+  border-radius: 14px !important;
+  margin-bottom: 18px !important;
+  min-height: unset !important;
+  box-shadow: 0 4px 12px rgba(45, 75, 51, 0.12);
+}
+
+.my-profile .profile-heading h2 {
+  color: #FFFCF6 !important;
+  font-size: 24px !important;
+  margin: 0 0 5px !important;
+}
+
+.my-profile .profile-heading p {
+  color: #E7F0E5 !important;
+  font-size: 13px !important;
+  margin: 0 !important;
+}
+
+/* MAIN PROFILE CARD */
+.my-profile .profile-card {
+  background: #FFFCF6 !important;
+  border: 1px solid #D8DED3 !important;
+  border-radius: 16px !important;
+  padding: 18px !important;
+  box-shadow: 0 3px 14px rgba(40, 60, 40, 0.05);
+  gap: 14px !important;
+}
+
+/* PROFILE PHOTO */
+.my-profile .profile-photo-section {
+  background: #EDF4EC !important;
+  border: 1px solid #D5E2D4 !important;
+  border-radius: 12px !important;
+  padding: 13px 16px !important;
+}
+
+.my-profile .profile-avatar {
+  width: 65px !important;
+  height: 65px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+}
+
+.my-profile .profile-photo-section h3 {
+  color: #563B2D !important;
+  font-size: 17px !important;
+}
+
+.my-profile .profile-photo-section p {
+  color: #55745A !important;
+  font-size: 12px !important;
+}
+
+/* ALL SECTIONS */
+.my-profile .profile-section {
+  background: #F0F6EF !important;
+  border: 1px solid #D8E3D5 !important;
+  border-radius: 13px !important;
+  padding: 15px !important;
+  margin-bottom: 13px !important;
+}
+
+.my-profile .profile-section h3 {
+  color: #365640 !important;
+  font-size: 16px !important;
+  margin: 0 0 12px !important;
+}
+
+/* PERSONAL INFORMATION GRID */
+.my-profile .profile-grid {
+  gap: 11px 14px !important;
+}
+
+.my-profile .profile-field label {
+  color: #563B2D !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+.my-profile .profile-field p,
+.my-profile .profile-field input,
+.my-profile .profile-field textarea {
+  color: #241D18 !important;
+  background: #FFFCF6 !important;
+  border: 1px solid #DEDCCF !important;
+  border-radius: 8px !important;
+  padding: 9px 11px !important;
+  font-size: 13px !important;
+}
+
+/* REPORTS & MEDICINES */
+.my-profile .profile-records-section {
+  background: #EDF4EC !important;
+  padding: 15px !important;
+}
+
+.my-profile .profile-records-subtitle {
+  color: #6B6258 !important;
+  font-size: 12px !important;
+  margin: -5px 0 12px !important;
+}
+
+.my-profile .profile-records-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+  gap: 10px !important;
+}
+
+.my-profile .profile-record-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 11px !important;
+  background: #FFFCF6 !important;
+  border: 1px solid #DADFD4 !important;
+  border-radius: 11px !important;
+  padding: 11px !important;
+  min-width: 0 !important;
+}
+
+.my-profile .profile-record-icon {
+  background: #E2EEE0 !important;
+  color: #496D52 !important;
+  border-radius: 9px !important;
+  padding: 9px !important;
+  flex-shrink: 0 !important;
+}
+
+.my-profile .profile-record-item strong {
+  color: #563B2D !important;
+  font-size: 13px !important;
+}
+
+.my-profile .profile-record-item p,
+.my-profile .profile-record-item span {
+  color: #665B50 !important;
+  font-size: 11px !important;
+  margin: 3px 0 0 !important;
+}
+
+.my-profile .profile-record-empty {
+  background: #FFFCF6 !important;
+  border: 1px dashed #C6D5C3 !important;
+  border-radius: 10px !important;
+  padding: 17px !important;
+  color: #55745A !important;
+  text-align: center !important;
+  font-size: 12px !important;
+}
+
+/* ACTION BUTTONS */
+.my-profile .profile-actions {
+  gap: 9px !important;
+  margin-top: 14px !important;
+}
+
+.my-profile .profile-actions button {
+  background: #496D52 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #365640 !important;
+  border-radius: 9px !important;
+  padding: 9px 17px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+.my-profile .profile-actions .cancel-btn {
+  background: #FFFCF6 !important;
+  color: #563B2D !important;
+  border-color: #D6CABC !important;
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .my-profile .profile-card {
+    padding: 11px !important;
+  }
+
+  .my-profile .profile-records-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .my-profile .profile-heading {
+    padding: 17px !important;
+  }
+}
+
