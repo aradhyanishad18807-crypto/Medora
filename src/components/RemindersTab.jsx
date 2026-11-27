@@ -301,6 +301,16 @@ useEffect(() => {
 
   return (
     <div className="section-stack">
+      <button
+  type="button"
+  className="primary-btn"
+  onClick={() => {
+    enableAlerts();
+    fireAlarm({ id: 0, title: "Test Dawa", detail: "After Meal", time: "now", audio: null });
+  }}
+>
+  🔔 Test Alarm
+</button>
       {alarm && (
   <div style={{
     position: "fixed", inset: 0, background: "rgba(0,0,0,.5)",

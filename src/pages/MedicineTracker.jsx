@@ -294,6 +294,7 @@ export default function MedicineTracker({ language = "English" }) {
   const [customAudio, setCustomAudio] = useState("");
   const [customAudioName, setCustomAudioName] = useState("");
   const [playingSound, setPlayingSound] = useState(false);
+  const [alarm, setAlarm] = useState(null);
 
   // Save medicines and notify Dashboard about changes.
   useEffect(() => {
@@ -304,8 +305,7 @@ export default function MedicineTracker({ language = "English" }) {
 // MEDORA automatic medicine reminder scheduler
 useEffect(() => {
   const checkReminders = () => {
-    if (!("Notification" in window)) return;
-    if (Notification.permission !== "granted") return;
+    
 
     const now = new Date();
 
@@ -344,7 +344,18 @@ useEffect(() => {
 
       times.forEach((time) => {
         if (!time || time !== currentTime) return;
+        try {
+          new Notification("MEDORA - Medicine Reminder", {
+            body: `Time to take ${medicine.name} (${medicine.dose}).`,
+            icon: "/favicon.ico",
+            tag: reminderKey
+          });
 
+          notified.push(reminderKey);
+          updatedNotified = true;
+        } catch (error) {
+          console.error("Reminder notification failed:", error);
+        }
         // Skip if already taken
         const taken = (medicine.history || []).some(
           (entry) =>
