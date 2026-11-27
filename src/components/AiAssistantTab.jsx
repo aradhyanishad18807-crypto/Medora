@@ -4,14 +4,12 @@ import {
   Search,
   Mic,
   Send,
-  Bot,
   UserRound,
   Trash2,
   Sparkles,
   Pill,
   FileText,
-  History,
-  Volume2
+  History
 } from "lucide-react";
 
 export default function AiAssistantTab({
@@ -24,95 +22,84 @@ export default function AiAssistantTab({
 
   const words = {
     title: hindi ? "मेडोरा स्वास्थ्य सहायक" : "MEDORA Health Assistant",
+
     subtitle: hindi
-      ? "अपने सुरक्षित स्वास्थ्य रिकॉर्ड के बारे में पूछें।"
-      : "Ask questions about your saved health records.",
+      ? "अपने स्वास्थ्य रिकॉर्ड और सामान्य स्वास्थ्य सवाल पूछें।"
+      : "Ask about your saved health records and general health questions.",
+
     synced: hindi ? "रिकॉर्ड उपलब्ध" : "Records Available",
+
     placeholder: hindi
       ? "अपना सवाल यहाँ लिखें..."
       : "Type your question here...",
+
     greeting: hindi
-      ? "नमस्ते! मैं MEDORA का स्वास्थ्य रिकॉर्ड सहायक हूँ। आप अपनी सेव की गई दवाइयों, मेडिकल रिपोर्ट्स और स्वास्थ्य इतिहास के बारे में मुझसे पूछ सकते हैं।"
-      : "Namaste! I'm your MEDORA Health Records Assistant. You can ask me about your saved medicines, medical reports and health history.",
-    medicineQuestion: hindi
-      ? "मेरी दवाइयाँ बताओ"
-      : "Show my medicines",
-    reportQuestion: hindi
-      ? "मेरी रिपोर्ट्स बताओ"
-      : "Show my reports",
+      ? "नमस्ते! मैं MEDORA AI हूँ। आप अपनी दवाइयों, मेडिकल रिपोर्ट्स और स्वास्थ्य इतिहास के बारे में पूछ सकते हैं।"
+      : "Namaste! I'm MEDORA AI. You can ask me about your medicines, medical reports and health history.",
+
+    medicineQuestion: hindi ? "मेरी दवाइयाँ बताओ" : "Show my medicines",
+
+    reportQuestion: hindi ? "मेरी रिपोर्ट्स बताओ" : "Show my reports",
+
     historyQuestion: hindi
       ? "मेरा स्वास्थ्य इतिहास बताओ"
       : "Show my health history",
+
     clear: hindi ? "चैट साफ़ करें" : "Clear Chat",
-    empty: hindi
-      ? "अभी कोई रिकॉर्ड सेव नहीं है।"
-      : "No saved records found.",
-    noMedicine: hindi
-      ? "आपकी कोई दवा अभी सेव नहीं है।"
-      : "You have no saved medicine reminders.",
-    noReport: hindi
-      ? "आपकी कोई मेडिकल रिपोर्ट सेव नहीं है।"
-      : "You have no saved medical reports.",
-    noHistory: hindi
-      ? "आपका स्वास्थ्य इतिहास अभी खाली है।"
-      : "Your health history is currently empty.",
-    medicineIntro: hindi
-      ? "आपके सेव किए गए दवा रिमाइंडर:"
-      : "Here are your saved medicine reminders:",
-    reportIntro: hindi
-      ? "आपकी सेव की गई मेडिकल रिपोर्ट्स:"
-      : "Here are your saved medical reports:",
-    historyIntro: hindi
-      ? "आपका सेव किया गया स्वास्थ्य इतिहास:"
-      : "Here is your saved health history:",
-    notFound: hindi
-      ? "मुझे आपके सेव किए गए रिकॉर्ड में इस सवाल से जुड़ी जानकारी नहीं मिली। आप अपनी दवा, रिपोर्ट या स्वास्थ्य इतिहास के बारे में पूछ सकते हैं।"
-      : "I couldn't find information related to this question in your saved records. You can ask about your medicines, reports or health history.",
+
     listening: hindi ? "सुन रहा हूँ..." : "Listening...",
+
     micError: hindi
       ? "आवाज़ पहचानने की सुविधा इस ब्राउज़र में उपलब्ध नहीं है।"
       : "Voice recognition is not supported in this browser.",
+
     safety: hindi
-      ? "ध्यान दें: यह सहायक आपके सेव किए गए रिकॉर्ड खोजता है। यह डॉक्टर की सलाह, बीमारी की पहचान या दवा की खुराक तय नहीं करता।"
-      : "Note: This assistant searches your saved records. It does not diagnose conditions or determine medicine doses.",
-    taken: hindi ? "ले ली गई" : "Taken",
-    pending: hindi ? "बाकी है" : "Pending",
-    doctor: hindi ? "डॉक्टर" : "Doctor",
-    date: hindi ? "तारीख" : "Date",
-    time: hindi ? "समय" : "Time",
-    noMatch: hindi
-      ? "इस विषय पर कोई रिकॉर्ड नहीं मिला।"
-      : "No matching records found.",
+      ? "यह AI जानकारी समझने में मदद करता है। यह डॉक्टर की सलाह या बीमारी की पहचान का विकल्प नहीं है।"
+      : "MEDORA AI helps explain information. It does not replace professional medical advice or diagnose conditions.",
+
+    thinking: hindi
+      ? "MEDORA AI जवाब तैयार कर रहा है..."
+      : "MEDORA AI is preparing your response...",
+
+    error: hindi
+      ? "अभी AI से जवाब नहीं मिल पाया। कृपया दोबारा कोशिश करें।"
+      : "Unable to get an AI response right now. Please try again.",
   };
 
   const [aiInput, setAiInput] = useState("");
   const [isListening, setIsListening] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
   const recognitionRef = useRef(null);
   const chatEndRef = useRef(null);
 
   const [messages, setMessages] = useState([
-    {
-      sender: "ai",
-      text: words.greeting,
-    },
+    { sender: "ai", text: words.greeting }
   ]);
 
+  // Scroll to latest message
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({
       behavior: "smooth",
       block: "end",
     });
-  }, [messages]);
+  }, [messages, isLoading]);
 
+  // Update greeting when language changes
   useEffect(() => {
     setMessages([
-      {
-        sender: "ai",
-        text: words.greeting,
-      },
+      { sender: "ai", text: words.greeting }
     ]);
   }, [language]);
 
+  // Stop voice recognition when component unmounts
+  useEffect(() => {
+    return () => {
+      recognitionRef.current?.stop();
+    };
+  }, []);
+
+  // Voice input
   const startVoiceSearch = () => {
     const SpeechRecognition =
       window.SpeechRecognition ||
@@ -121,7 +108,7 @@ export default function AiAssistantTab({
     if (!SpeechRecognition) {
       setMessages(previous => [
         ...previous,
-        { sender: "ai", text: words.micError },
+        { sender: "ai", text: words.micError }
       ]);
       return;
     }
@@ -150,146 +137,124 @@ export default function AiAssistantTab({
     recognition.start();
   };
 
-  const findRecordReply = (query) => {
-    const q = query.toLowerCase();
+  // Prepare saved records for AI
+  const getRecordsContext = () => {
+    return {
+      medicines: reminders.map(item => ({
+        name: item.title || "Medicine",
+        time: item.time || "Not specified",
+        details: item.detail || "",
+        taken: Boolean(item.taken),
+      })),
 
-    const medicineKeywords = [
-      "medicine", "medicines", "dawa", "dawai",
-      "tablet", "pills", "reminder", "दवा", "दवाई",
-      "गोली", "रिमाइंडर"
-    ];
+      reports: reports.map(item => ({
+        name: item.title || item.name || "Medical Report",
+        date: item.date || "Not specified",
+        doctor: item.doctor || "Not specified",
+        category: item.category || "Not specified",
+      })),
 
-    const reportKeywords = [
-      "report", "reports", "blood", "test",
-      "medical", "रिपोर्ट", "जांच", "जाँच"
-    ];
-
-    const historyKeywords = [
-      "history", "past", "condition", "fever",
-      "checkup", "इतिहास", "पुरानी", "बुखार",
-      "जाँच", "स्वास्थ्य"
-    ];
-
-    const includesAny = (keywords) =>
-      keywords.some(keyword => q.includes(keyword));
-
-    const medicine = reminders.filter(item =>
-      q.includes(item.title.toLowerCase()) ||
-      includesAny(medicineKeywords)
-    );
-
-    const report = reports.filter(item =>
-      q.includes(item.title.toLowerCase()) ||
-      includesAny(reportKeywords)
-    );
-
-    const history = historyList.filter(item =>
-      q.includes(item.condition.toLowerCase()) ||
-      includesAny(historyKeywords)
-    );
-
-    if (includesAny(medicineKeywords)) {
-      if (!reminders.length) return words.noMedicine;
-
-      return `${words.medicineIntro}\n\n${reminders.map(item =>
-        `• ${item.title}\n  ${words.time}: ${item.time}\n  ${item.detail}\n  ${item.taken ? words.taken : words.pending}`
-      ).join("\n\n")}`;
-    }
-
-    if (includesAny(reportKeywords)) {
-      if (!reports.length) return words.noReport;
-
-      return `${words.reportIntro}\n\n${reports.map(item =>
-        `• ${item.title}\n  ${words.date}: ${item.date}\n  ${words.doctor}: ${item.doctor}`
-      ).join("\n\n")}`;
-    }
-
-    if (includesAny(historyKeywords)) {
-      if (!historyList.length) return words.noHistory;
-
-      return `${words.historyIntro}\n\n${historyList.map(item =>
-        `• ${item.condition}\n  ${words.date}: ${item.date}\n  ${item.notes}`
-      ).join("\n\n")}`;
-    }
-
-    const matchedMedicine = reminders.find(item =>
-      q.includes(item.title.toLowerCase())
-    );
-
-    if (matchedMedicine) {
-      return `${matchedMedicine.title}\n${words.time}: ${matchedMedicine.time}\n${matchedMedicine.detail}\n${matchedMedicine.taken ? words.taken : words.pending}`;
-    }
-
-    const matchedReport = reports.find(item =>
-      q.includes(item.title.toLowerCase())
-    );
-
-    if (matchedReport) {
-      return `${matchedReport.title}\n${words.date}: ${matchedReport.date}\n${words.doctor}: ${matchedReport.doctor}`;
-    }
-
-    const matchedHistory = historyList.find(item =>
-      q.includes(item.condition.toLowerCase())
-    );
-
-    if (matchedHistory) {
-      return `${matchedHistory.condition}\n${words.date}: ${matchedHistory.date}\n${matchedHistory.notes}`;
-    }
-
-    return words.notFound;
+      healthHistory: historyList.map(item => ({
+        condition: item.condition || "Not specified",
+        date: item.date || "Not specified",
+        notes: item.notes || "",
+      })),
+    };
   };
 
-  const handleAskAI = (e) => {
-    e.preventDefault();
+  // Send question to Gemini backend
+  const handleAskAI = async (e, customQuestion) => {
+    e?.preventDefault();
 
-    if (!aiInput.trim()) return;
+    const query = (customQuestion || aiInput).trim();
 
-    const query = aiInput.trim();
-
-    const userMessage = {
-      sender: "user",
-      text: query,
-    };
-
-    const reply = findRecordReply(query);
-
-    const aiMessage = {
-      sender: "ai",
-      text: reply,
-    };
+    if (!query || isLoading) return;
 
     setMessages(previous => [
       ...previous,
-      userMessage,
-      aiMessage,
+      { sender: "user", text: query }
     ]);
 
     setAiInput("");
+    setIsLoading(true);
+
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/ai/chat",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            question: query,
+            language,
+            records: getRecordsContext(),
+            chatHistory: messages.slice(-8).map(item => ({
+              role: item.sender === "user" ? "user" : "model",
+              text: item.text,
+            })),
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "AI request failed");
+      }
+
+      setMessages(previous => [
+        ...previous,
+        {
+          sender: "ai",
+          text: data.answer || words.error,
+        }
+      ]);
+
+    } catch (error) {
+      console.error("MEDORA AI ERROR:", error);
+
+      setMessages(previous => [
+        ...previous,
+        {
+          sender: "ai",
+          text: words.error,
+        }
+      ]);
+
+    } finally {
+      setIsLoading(false);
+    }
   };
 
+  // Clear chat
   const clearChat = () => {
     setMessages([
-      {
-        sender: "ai",
-        text: words.greeting,
-      },
+      { sender: "ai", text: words.greeting }
     ]);
   };
 
   const quickQuestions = [
-    {
-      label: words.medicineQuestion,
-      icon: Pill,
-    },
-    {
-      label: words.reportQuestion,
-      icon: FileText,
-    },
-    {
-      label: words.historyQuestion,
-      icon: History,
-    },
+    { label: words.medicineQuestion, icon: Pill },
+    { label: words.reportQuestion, icon: FileText },
+    { label: words.historyQuestion, icon: History },
   ];
+
+  // Reusable MEDORA Owl
+  const OwlAvatar = ({ className = "" }) => (
+    <img
+      src="/medora-owl.png"
+      alt="MEDORA AI Owl"
+      className={className}
+      style={{
+        width: "100%",
+        height: "100%",
+        objectFit: "contain",
+        display: "block",
+      }}
+    />
+  );
 
   return (
     <div className="card-box ai-container">
@@ -298,17 +263,20 @@ export default function AiAssistantTab({
       <div className="card-header ai-header">
 
         <div className="ai-brand">
+
           <div className="ai-avatar">
-            <Bot size={23} />
+            <OwlAvatar />
           </div>
 
           <div>
             <h3>{words.title}</h3>
             <p className="muted-text">{words.subtitle}</p>
           </div>
+
         </div>
 
         <div className="ai-header-actions">
+
           <span className="mode-pill">
             <Search size={14} />
             {words.synced}
@@ -323,6 +291,7 @@ export default function AiAssistantTab({
           >
             <Trash2 size={17} />
           </button>
+
         </div>
 
       </div>
@@ -338,9 +307,8 @@ export default function AiAssistantTab({
               type="button"
               key={index}
               className="ai-quick-btn"
-              onClick={() => {
-                setAiInput(question.label);
-              }}
+              disabled={isLoading}
+              onClick={() => handleAskAI(null, question.label)}
             >
               <Icon size={16} />
               {question.label}
@@ -353,37 +321,59 @@ export default function AiAssistantTab({
       {/* Chat Window */}
       <div className="chat-window">
 
-        {messages.map((message, index) => (
+        {messages.map((item, index) => (
+
           <div
             key={index}
-            className={`chat-message ${message.sender}`}
+            className={`chat-message ${item.sender}`}
           >
 
-            {message.sender === "ai" && (
+            {item.sender === "ai" && (
               <div className="chat-avatar">
-                <Bot size={17} />
+                <OwlAvatar />
               </div>
             )}
 
-            <div className={`chat-bubble ${message.sender}`}>
-              {message.text}
+            <div className={`chat-bubble ${item.sender}`}>
+              {item.text}
             </div>
 
-            {message.sender === "user" && (
+            {item.sender === "user" && (
               <div className="chat-avatar user-avatar">
                 <UserRound size={17} />
               </div>
             )}
 
           </div>
+
         ))}
+
+        {/* AI Loading */}
+        {isLoading && (
+
+          <div className="chat-message ai">
+
+            <div className="chat-avatar">
+              <OwlAvatar />
+            </div>
+
+            <div className="chat-bubble ai">
+              {words.thinking}
+            </div>
+
+          </div>
+
+        )}
 
         <div ref={chatEndRef} />
 
       </div>
 
-      {/* Input */}
-      <form onSubmit={handleAskAI} className="chat-input-bar">
+      {/* Chat Input */}
+      <form
+        onSubmit={handleAskAI}
+        className="chat-input-bar"
+      >
 
         <button
           type="button"
@@ -391,21 +381,25 @@ export default function AiAssistantTab({
           onClick={startVoiceSearch}
           title={words.listening}
           aria-label={words.listening}
+          disabled={isLoading}
         >
           <Mic size={19} />
         </button>
 
         <input
           type="text"
-          placeholder={isListening ? words.listening : words.placeholder}
+          placeholder={
+            isListening ? words.listening : words.placeholder
+          }
           value={aiInput}
           onChange={e => setAiInput(e.target.value)}
+          disabled={isLoading}
         />
 
         <button
           type="submit"
           className="primary-btn"
-          disabled={!aiInput.trim()}
+          disabled={!aiInput.trim() || isLoading}
           aria-label={hindi ? "भेजें" : "Send"}
         >
           <Send size={17} />
@@ -415,8 +409,11 @@ export default function AiAssistantTab({
 
       {/* Disclaimer */}
       <div className="ai-disclaimer">
+
         <Sparkles size={16} />
+
         <p>{words.safety}</p>
+
       </div>
 
     </div>

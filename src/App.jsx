@@ -2,10 +2,12 @@
 import { useState } from "react";
 import LandingPage from "./components/LandingPage";
 import AuthPage from "./components/AuthPage";
+import MyProfile from "./components/MyProfile";
 import Dashboard from "./pages/Dashboard";
 
 function App() {
   const [language, setLanguage] = useState("English");
+  const [currentPage, setCurrentPage] = useState("dashboard");
 
   const [user, setUser] = useState(() => {
     try {
@@ -19,12 +21,14 @@ function App() {
 
   const handleAuthSuccess = (loggedInUser) => {
     setUser(loggedInUser);
+    setCurrentPage("dashboard");
     setShowAuth(false);
   };
 
   const handleLogout = () => {
     localStorage.removeItem("medoraCurrentUser");
     setUser(null);
+    setCurrentPage("dashboard");
     setShowAuth(false);
   };
 
@@ -34,8 +38,8 @@ function App() {
         user={user}
         language={language}
         onLanguageChange={setLanguage}
-        currentPage="dashboard"
-        onNavigate={() => {}}
+        currentPage={currentPage}
+        onNavigate={setCurrentPage}
         onLogout={handleLogout}
       />
     );

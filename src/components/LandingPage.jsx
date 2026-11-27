@@ -15,7 +15,8 @@ import {
   Sparkles,
   CheckCircle2,
   Stethoscope,
-  Activity
+  Activity,
+  ShieldCheck
 } from "lucide-react";
 
 import owl from "../assets/medora-owl.png";
@@ -25,61 +26,71 @@ const features = [
   {
     icon: FileText,
     title: "Medical Reports",
-    description: "Store and access your medical reports in one organized place.",
+    description:
+      "Store and access your medical reports in one organized place.",
     tag: "Health Records"
   },
   {
     icon: Pill,
     title: "Medicine Tracker",
-    description: "Manage your medicines, dosage details and daily reminders.",
+    description:
+      "Manage your medicines, dosage details and daily reminders.",
     tag: "Daily Care"
   },
   {
     icon: History,
     title: "Health History",
-    description: "Keep track of your health journey and previous medical records.",
+    description:
+      "Keep track of your health journey and previous medical records.",
     tag: "Your Journey"
   },
   {
     icon: Users,
     title: "Family Profiles",
-    description: "Organize health information for your family members.",
+    description:
+      "Organize health information for your family members.",
     tag: "Family Care"
   },
   {
     icon: Bot,
     title: "AI Health Assistant",
-    description: "Get simple explanations and helpful health-related guidance.",
+    description:
+      "Get simple explanations and helpful health-related guidance.",
     tag: "Smart Support"
   },
   {
     icon: Bell,
     title: "Smart Reminders",
-    description: "Stay updated with medicine schedules and important notifications.",
+    description:
+      "Stay updated with medicine schedules and important notifications.",
     tag: "Stay Updated"
   },
   {
     icon: QrCode,
     title: "Emergency Health Card",
-    description: "Keep essential emergency health information accessible through a QR code.",
+    description:
+      "Keep essential emergency health information accessible through a QR code.",
     tag: "Emergency Ready"
   },
   {
     icon: ChartNoAxesCombined,
     title: "Report Comparison",
-    description: "Compare your previous medical reports through visual charts.",
+    description:
+      "Compare your previous medical reports through visual charts.",
     tag: "Health Insights"
   },
   {
     icon: ScanText,
     title: "Prescription Auto Fill",
-    description: "Extract medicine information from uploaded prescriptions for review.",
+    description:
+      "Extract medicine information from uploaded prescriptions for review.",
     tag: "Smart Tracking"
   },
   {
     icon: Sparkles,
     title: "Report Explainer",
-    description: "Understand medical report terminology in simple Hindi or English.",
+    description:
+      "Understand medical report terminology in simple Hindi or English.",
     tag: "Easy Understanding"
   }
 ];
@@ -91,24 +102,23 @@ function LandingPage({ onGetStarted }) {
     });
   };
 
-  const Logo = () => (
-    <a href="#home" className="landing-logo">
-      <span className="logo-symbol">
-        <img src={owl} alt="MEDORA owl logo" />
-      </span>
-      <span>
-        MEDORA
-        <small>YOUR HEALTH COMPANION</small>
-      </span>
-    </a>
-  );
-
   return (
     <main className="landing-page">
 
       {/* NAVBAR */}
+
       <nav className="landing-navbar">
-        <Logo />
+
+        <a href="#home" className="landing-logo">
+          <span className="logo-symbol">
+            <img src={owl} alt="MEDORA Owl Logo" />
+          </span>
+
+          <span>
+            MEDORA
+            <small>YOUR HEALTH COMPANION</small>
+          </span>
+        </a>
 
         <div className="landing-nav-links">
           <a href="#home">Home</a>
@@ -116,12 +126,17 @@ function LandingPage({ onGetStarted }) {
           <a href="#medora-features">Features</a>
         </div>
 
-        <button className="nav-start-btn" onClick={onGetStarted}>
+        <button
+          className="nav-start-btn"
+          onClick={onGetStarted}
+        >
           Get Started <ArrowRight size={16} />
         </button>
+
       </nav>
 
       {/* HERO SECTION */}
+
       <section className="landing-hero" id="home">
 
         <div className="hero-background-circle circle-one" />
@@ -150,23 +165,39 @@ function LandingPage({ onGetStarted }) {
           </p>
 
           <div className="hero-buttons">
-            <button className="hero-primary-btn" onClick={onGetStarted}>
+
+            <button
+              className="hero-primary-btn"
+              onClick={onGetStarted}
+            >
               Get Started <ArrowRight size={19} />
             </button>
 
-            <button className="hero-secondary-btn" onClick={scrollToFeatures}>
+            <button
+              className="hero-secondary-btn"
+              onClick={scrollToFeatures}
+            >
               Explore Features
             </button>
+
           </div>
 
           <div className="hero-trust">
-            <span><CheckCircle2 size={16} /> Organized Health Records</span>
-            <span><CheckCircle2 size={16} /> Easy to Use</span>
+            <span>
+              <CheckCircle2 size={16} />
+              Organized Health Records
+            </span>
+
+            <span>
+              <CheckCircle2 size={16} />
+              Easy to Use
+            </span>
           </div>
 
         </div>
 
-        {/* ONLY MAIN OWL */}
+        {/* ONLY MAIN OWL MASCOT */}
+
         <div className="hero-visual">
 
           <div className="owl-glow" />
@@ -176,7 +207,7 @@ function LandingPage({ onGetStarted }) {
           </div>
 
           <div className="owl-decoration decoration-right">
-            <Sparkles size={22} />
+            <PlusIcon />
           </div>
 
           <img
@@ -191,23 +222,29 @@ function LandingPage({ onGetStarted }) {
           </div>
 
           <div className="floating-info floating-report">
+
             <span className="floating-icon">
               <FileText size={19} />
             </span>
+
             <span>
               <strong>Medical Reports</strong>
               <small>All in one place</small>
             </span>
+
           </div>
 
           <div className="floating-info floating-medicine">
+
             <span className="floating-icon">
               <Pill size={19} />
             </span>
+
             <span>
               <strong>Medicine Tracker</strong>
               <small>Stay on schedule</small>
             </span>
+
           </div>
 
         </div>
@@ -221,25 +258,34 @@ function LandingPage({ onGetStarted }) {
       </section>
 
       {/* ABOUT SECTION */}
+
       <section className="landing-about" id="about">
 
         <div className="about-visual">
+
           <div className="about-circle">
+
             <div className="about-icon">
               <HeartPulse size={62} />
             </div>
+
             <span className="about-small-icon about-icon-one">
               <Activity size={21} />
             </span>
+
             <span className="about-small-icon about-icon-two">
-              <Stethoscope size={21} />
+              <ShieldCheck size={21} />
             </span>
+
           </div>
+
         </div>
 
         <div className="about-content">
 
-          <span className="section-eyebrow">GET TO KNOW MEDORA</span>
+          <span className="section-eyebrow">
+            GET TO KNOW MEDORA
+          </span>
 
           <h2>
             Healthcare management,
@@ -255,28 +301,40 @@ function LandingPage({ onGetStarted }) {
           </p>
 
           <div className="about-points">
+
             <div>
               <CheckCircle2 size={19} />
               <span>One place for your health information</span>
             </div>
+
             <div>
               <CheckCircle2 size={19} />
               <span>Simple and organized health management</span>
             </div>
+
             <div>
               <CheckCircle2 size={19} />
               <span>Designed with you and your family in mind</span>
             </div>
+
           </div>
 
         </div>
+
       </section>
 
       {/* FEATURES SECTION */}
-      <section className="landing-features" id="medora-features">
+
+      <section
+        className="landing-features"
+        id="medora-features"
+      >
 
         <div className="features-heading">
-          <span className="section-eyebrow">EXPLORE MEDORA</span>
+
+          <span className="section-eyebrow">
+            EXPLORE MEDORA
+          </span>
 
           <h2>
             Everything your health needs,
@@ -288,16 +346,22 @@ function LandingPage({ onGetStarted }) {
             Thoughtful tools to help you organize, understand
             and manage your everyday healthcare.
           </p>
+
         </div>
 
         <div className="features-grid">
+
           {features.map((feature, index) => {
             const Icon = feature.icon;
 
             return (
-              <article className="feature-card" key={feature.title}>
+              <article
+                className="feature-card"
+                key={feature.title}
+              >
 
                 <div className="feature-card-top">
+
                   <div className="feature-card-icon">
                     <Icon size={24} />
                   </div>
@@ -305,9 +369,12 @@ function LandingPage({ onGetStarted }) {
                   <span className="feature-number">
                     {String(index + 1).padStart(2, "0")}
                   </span>
+
                 </div>
 
-                <span className="feature-tag">{feature.tag}</span>
+                <span className="feature-tag">
+                  {feature.tag}
+                </span>
 
                 <h3>{feature.title}</h3>
 
@@ -321,15 +388,20 @@ function LandingPage({ onGetStarted }) {
               </article>
             );
           })}
+
         </div>
 
       </section>
 
       {/* WHY MEDORA */}
+
       <section className="why-medora">
 
         <div className="why-content">
-          <span className="section-eyebrow">WHY MEDORA?</span>
+
+          <span className="section-eyebrow">
+            WHY MEDORA?
+          </span>
 
           <h2>
             Less confusion.
@@ -344,8 +416,9 @@ function LandingPage({ onGetStarted }) {
           </p>
 
           <div className="why-highlights">
+
             <div>
-              <ShieldIcon />
+              <ShieldCheck size={22} />
               <span>
                 <strong>Organized</strong>
                 <small>Keep important information together.</small>
@@ -367,26 +440,34 @@ function LandingPage({ onGetStarted }) {
                 <small>Healthcare tools for you and your family.</small>
               </span>
             </div>
+
           </div>
+
         </div>
 
-        {/* SMALL MEDICINE STICKER */}
+        {/* MEDICINE STICKER - NO OWL */}
+
         <div className="why-owl medicine-sticker">
+
           <div className="sticker-circle">
-            <Pill size={66} strokeWidth={1.5} />
+            <Pill size={82} strokeWidth={1.5} />
           </div>
-          <span>Daily care, made simple</span>
+
+          <span>Medicine Management</span>
+
         </div>
 
       </section>
 
       {/* FINAL CTA */}
+
       <section className="landing-cta">
 
         <div className="cta-decoration cta-decoration-one" />
         <div className="cta-decoration cta-decoration-two" />
 
         <div className="cta-content">
+
           <span className="cta-eyebrow">
             YOUR HEALTH JOURNEY STARTS HERE
           </span>
@@ -402,31 +483,46 @@ function LandingPage({ onGetStarted }) {
             with MEDORA.
           </p>
 
-          <button className="cta-button" onClick={onGetStarted}>
+          <button
+            className="cta-button"
+            onClick={onGetStarted}
+          >
             Get Started with MEDORA
             <ArrowRight size={19} />
           </button>
+
         </div>
 
-        {/* SMALL MEDICAL REPORT STICKER */}
+        {/* REPORT STICKER - NO OWL */}
+
         <div className="cta-owl report-sticker">
-          <div className="report-sticker-paper">
-            <FileText size={66} strokeWidth={1.5} />
-            <span className="report-lines">
-              <i />
-              <i />
-              <i />
-            </span>
-            <CheckCircle2 className="report-check" size={25} />
+
+          <div className="sticker-circle">
+            <FileText size={82} strokeWidth={1.5} />
           </div>
+
+          <span>Health Records</span>
+
         </div>
 
       </section>
 
       {/* FOOTER */}
+
       <footer className="landing-footer">
 
-        <Logo />
+        <a href="#home" className="landing-logo footer-logo">
+
+          <span className="logo-symbol">
+            <img src={owl} alt="MEDORA Owl Logo" />
+          </span>
+
+          <span>
+            MEDORA
+            <small>YOUR HEALTH COMPANION</small>
+          </span>
+
+        </a>
 
         <p>
           Making healthcare management a little simpler,
@@ -444,8 +540,8 @@ function LandingPage({ onGetStarted }) {
   );
 }
 
-function ShieldIcon() {
-  return <HeartPulse size={22} />;
+function PlusIcon() {
+  return <Sparkles size={22} />;
 }
 
 export default LandingPage;

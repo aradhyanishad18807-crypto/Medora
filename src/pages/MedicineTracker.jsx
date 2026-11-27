@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import {
   Pill, Plus, Mic, Clock, CalendarDays, CheckCircle2, Trash2,
@@ -606,60 +605,76 @@ export default function MedicineTracker({ language = "English" }) {
     URL.revokeObjectURL(url);
   };
 
-  const playTone = (type = sound) => {
+  const playTone = async (type = sound) => {
     if (type === "custom" && customAudio) {
       const audio = new Audio(customAudio);
-
-      audio.play().catch(() => {
-        setMessage("Audio preview could not play.");
-      });
-
+      audio.currentTime = 0;
+      audio.play().catch(() => setMessage("Audio preview could not play."));
       return;
     }
 
-    const AudioContextClass =
-      window.AudioContext || window.webkitAudioContext;
-
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) {
       setMessage("Audio preview is not supported in this browser.");
       return;
     }
 
     const ctx = new AudioContextClass();
+    if (ctx.state === "suspended") await ctx.resume();
 
+    // Presets intentionally differ in waveform, rhythm and note length.
     const patterns = {
-      bell: [660, 880],
-      chime: [880, 1175, 880],
-      alarm: [660, 660, 880, 880],
-      digital: [520, 740, 520],
-      melody: [523, 659, 784, 659]
+      bell: [
+        { f: 660, wave: "sine", at: 0, duration: 0.75, volume: 0.20 },
+        { f: 880, wave: "sine", at: 0.28, duration: 0.95, volume: 0.15 }
+      ],
+      chime: [
+        { f: 1046, wave: "triangle", at: 0, duration: 0.42, volume: 0.13 },
+        { f: 1318, wave: "triangle", at: 0.19, duration: 0.48, volume: 0.13 },
+        { f: 1568, wave: "triangle", at: 0.38, duration: 0.72, volume: 0.12 }
+      ],
+      alarm: [
+        { f: 740, wave: "square", at: 0, duration: 0.16, volume: 0.075 },
+        { f: 740, wave: "square", at: 0.25, duration: 0.16, volume: 0.075 },
+        { f: 880, wave: "square", at: 0.50, duration: 0.16, volume: 0.075 },
+        { f: 880, wave: "square", at: 0.75, duration: 0.16, volume: 0.075 }
+      ],
+      digital: [
+        { f: 520, wave: "sawtooth", at: 0, duration: 0.09, volume: 0.045 },
+        { f: 980, wave: "sawtooth", at: 0.13, duration: 0.09, volume: 0.045 },
+        { f: 520, wave: "sawtooth", at: 0.26, duration: 0.09, volume: 0.045 },
+        { f: 980, wave: "sawtooth", at: 0.39, duration: 0.09, volume: 0.045 }
+      ],
+      melody: [
+        { f: 523, wave: "triangle", at: 0, duration: 0.28, volume: 0.11 },
+        { f: 659, wave: "triangle", at: 0.30, duration: 0.28, volume: 0.11 },
+        { f: 784, wave: "triangle", at: 0.60, duration: 0.42, volume: 0.11 },
+        { f: 659, wave: "triangle", at: 1.05, duration: 0.58, volume: 0.10 }
+      ]
     };
 
     const notes = patterns[type] || patterns.bell;
-
-    notes.forEach((frequency, index) => {
+    notes.forEach(({ f, wave, at, duration, volume }) => {
       const oscillator = ctx.createOscillator();
       const gain = ctx.createGain();
-      const start = ctx.currentTime + index * 0.24;
+      const start = ctx.currentTime + at;
+      const end = start + duration;
 
-      oscillator.type = "sine";
-      oscillator.frequency.value = frequency;
-
+      oscillator.type = wave;
+      oscillator.frequency.setValueAtTime(f, start);
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.16, start + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.2);
-
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, end);
       oscillator.connect(gain);
       gain.connect(ctx.destination);
-
       oscillator.start(start);
-      oscillator.stop(start + 0.22);
+      oscillator.stop(end + 0.02);
     });
 
     setPlayingSound(true);
-
-    setTimeout(() => setPlayingSound(false), notes.length * 240 + 250);
-    setTimeout(() => ctx.close(), notes.length * 240 + 500);
+    const totalDuration = Math.max(...notes.map((note) => note.at + note.duration));
+    window.setTimeout(() => setPlayingSound(false), totalDuration * 1000 + 100);
+    window.setTimeout(() => ctx.close(), totalDuration * 1000 + 250);
   };
 
   const handleCustomAudio = (file) => {
@@ -730,40 +745,34 @@ export default function MedicineTracker({ language = "English" }) {
   return (
     <div className="medicine-tracker-page">
       <div className="mt-heading">
-        <div className="mt-notification-bar">
-          <div>
-            <strong>
-              <Bell size={17} /> Browser Notifications
-            </strong>
-            <p>Enable notifications to receive medicine reminders.</p>
-          </div>
-
-          <button
-            onClick={async () => {
-              if (!("Notification" in window)) {
-                setMessage("Your browser does not support notifications.");
-                return;
-              }
-
-              const permission = await Notification.requestPermission();
-
-              if (permission === "granted") {
-                setMessage("MEDORA notifications enabled successfully!");
-              } else {
-                setMessage("Please allow notifications in browser settings.");
-              }
-            }}
-          >
-            Enable Notifications
-          </button>
-        </div>
-
-        <div>
+        <div className="mt-heading-copy">
           <span className="mt-eyebrow">
             <Sparkles size={14} /> MEDORA CARE
           </span>
-          <h1>{words.title}</h1>
+          <h1>Medicine Reminder</h1>
           <p>{words.subtitle}</p>
+          <div className="mt-notification-control">
+            <span><Bell size={14} /> Browser notifications</span>
+            <button
+              type="button"
+              onClick={async () => {
+                if (!("Notification" in window)) {
+                  setMessage("Your browser does not support notifications.");
+                  return;
+                }
+
+                const permission = await Notification.requestPermission();
+
+                if (permission === "granted") {
+                  setMessage("Browser notification permission enabled. Scheduled reminders are not yet configured.");
+                } else {
+                  setMessage("Please allow notifications in browser settings.");
+                }
+              }}
+            >
+              Enable Notifications
+            </button>
+          </div>
         </div>
 
         <button className="mt-primary-btn" onClick={openWizard}>
@@ -1137,68 +1146,66 @@ export default function MedicineTracker({ language = "English" }) {
       </section>
 
       <section className="mt-sound-section">
-        <div className="mt-section-heading">
+        <div className="mt-sound-heading">
           <div>
             <span className="mt-eyebrow">PERSONALIZE</span>
-            <h2>
-              <Volume2 size={21} /> {words.sound}
-            </h2>
-            <p>Choose a sound to preview while MEDORA is open.</p>
+            <h2><Volume2 size={19} /> {words.sound}</h2>
+            <p>Pick a preview sound for when MEDORA is open.</p>
           </div>
         </div>
 
-        <div className="mt-sound-grid">
+        <div className="mt-sound-options">
           {soundOptions.map((option) => (
             <div
-              className={`mt-sound-card ${
-                sound === option.id ? "selected" : ""
-              }`}
+              className={`mt-sound-option ${sound === option.id ? "selected" : ""}`}
               key={option.id}
             >
               <button
+                type="button"
                 className="mt-sound-select"
                 onClick={() => setSound(option.id)}
+                aria-pressed={sound === option.id}
               >
                 <span className="mt-sound-radio">
-                  {sound === option.id && <Check size={12} />}
+                  {sound === option.id && <Check size={11} />}
                 </span>
                 <strong>{option.name}</strong>
               </button>
-
               <button
+                type="button"
                 className="mt-preview-btn"
                 onClick={() => playTone(option.id)}
+                disabled={playingSound}
               >
-                <Play size={14} /> {words.preview}
+                <Play size={12} /> Preview
               </button>
             </div>
           ))}
         </div>
 
-        <label className="mt-custom-sound">
-          <Upload size={18} />
-          <span>
-            {customAudioName || "Upload your own sound (optional)"}
-          </span>
-          <input
-            type="file"
-            accept="audio/*"
-            onChange={(e) => handleCustomAudio(e.target.files?.[0])}
-          />
-        </label>
-
-        {sound === "custom" && customAudio && (
-          <button
-            className="mt-preview-btn custom-preview"
-            onClick={() => playTone("custom")}
-          >
-            <Play size={14} /> Preview Custom Sound
-          </button>
-        )}
+        <div className="mt-custom-sound-row">
+          <label className="mt-custom-sound">
+            <Upload size={16} />
+            <span>{customAudioName || "Upload a custom sound (optional)"}</span>
+            <input
+              type="file"
+              accept="audio/*"
+              onChange={(e) => handleCustomAudio(e.target.files?.[0])}
+            />
+          </label>
+          {sound === "custom" && customAudio && (
+            <button
+              type="button"
+              className="mt-preview-btn"
+              onClick={() => playTone("custom")}
+            >
+              <Play size={12} /> Preview Custom
+            </button>
+          )}
+        </div>
 
         <p className="mt-sound-note">
-          Note: Custom sound preview works while this page is open.
-          System notification sounds are controlled by the browser/device.
+          Preview only works while this page is open. Browser/device notification sounds are controlled separately.
         </p>
       </section>
 

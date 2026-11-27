@@ -9,7 +9,7 @@
   --lp-cream: #FFFCF6;
   --lp-brown: #80563D;
   --lp-caramel: #A77B5A;
-  --lp-text: #71877B;
+  --lp-text: #354B3D;
 
   width: 100%;
   overflow: hidden;
@@ -31,7 +31,7 @@
   cursor: pointer;
 }
 
-/* ================= NAVBAR ================= */
+/* NAVBAR */
 
 .landing-navbar {
   width: 100%;
@@ -64,7 +64,7 @@
   place-items: center;
   border-radius: 14px;
   overflow: hidden;
-  background: #E5F1E5;
+  background: transparent;
   flex-shrink: 0;
 }
 
@@ -72,13 +72,13 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 2px;
+  transform: scale(1.12);
 }
 
 .landing-logo small {
   display: block;
   margin-top: 2px;
-  color: var(--lp-text);
+  color: #405D4B;
   font-size: 8px;
   letter-spacing: 1.3px;
 }
@@ -90,7 +90,7 @@
 }
 
 .landing-nav-links a {
-  color: #65786A;
+  color: #354B3D;
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
@@ -130,7 +130,7 @@
   box-shadow: 0 10px 20px rgba(38,61,50,.16);
 }
 
-/* ================= HERO ================= */
+/* HERO */
 
 .landing-hero {
   position: relative;
@@ -209,7 +209,7 @@
 
 .hero-description {
   max-width: 490px;
-  color: #6C8073;
+  color: #405D4B;
   font-size: 15px;
   line-height: 1.9;
 }
@@ -255,7 +255,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #64816C;
+  color: #405D4B;
   font-size: 11px;
   font-weight: 700;
 }
@@ -264,7 +264,7 @@
   color: var(--lp-sage);
 }
 
-/* ================= HERO OWL ================= */
+/* HERO OWL */
 
 .hero-visual {
   min-height: 475px;
@@ -284,8 +284,8 @@
 }
 
 .hero-owl {
-  width: min(100%, 430px);
-  height: 450px;
+  width: min(100%, 425px);
+  height: 445px;
   object-fit: contain;
   position: relative;
   z-index: 2;
@@ -297,7 +297,6 @@
   0%,100% {
     transform: translateY(0) rotate(0);
   }
-
   50% {
     transform: translateY(-12px) rotate(1deg);
   }
@@ -361,7 +360,7 @@
   padding: 13px 15px;
   border: 1px solid rgba(255,255,255,.8);
   border-radius: 15px;
-  background: rgba(255,255,255,.88);
+  background: rgba(255,255,255,.92);
   box-shadow: 0 10px 30px rgba(47,78,54,.09);
   backdrop-filter: blur(12px);
 }
@@ -398,7 +397,7 @@
 
 .floating-info small {
   margin-top: 4px;
-  color: var(--lp-text);
+  color: #405D4B;
   font-size: 10px;
 }
 
@@ -409,7 +408,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #829789;
+  color: #405D4B;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 1.4px;
@@ -421,7 +420,7 @@
   background: #9CB6A1;
 }
 
-/* ================= ABOUT ================= */
+/* ABOUT */
 
 .landing-about {
   padding: 110px 10%;
@@ -492,7 +491,7 @@
 
 .about-content > p,
 .why-content > p {
-  color: var(--lp-text);
+  color: #405D4B;
   font-size: 14px;
   line-height: 1.9;
 }
@@ -507,7 +506,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #526D5B;
+  color: #354B3D;
   font-size: 13px;
   font-weight: 700;
 }
@@ -517,7 +516,7 @@
   flex-shrink: 0;
 }
 
-/* ================= FEATURES ================= */
+/* FEATURES */
 
 .landing-features {
   padding: 105px 8%;
@@ -535,7 +534,7 @@
 }
 
 .features-heading p {
-  color: var(--lp-text);
+  color: #405D4B;
   font-size: 14px;
   line-height: 1.8;
 }
@@ -580,7 +579,7 @@
 }
 
 .feature-number {
-  color: #B7C8B8;
+  color: #617B68;
   font-size: 12px;
   font-weight: 800;
 }
@@ -588,7 +587,7 @@
 .feature-tag {
   display: inline-block;
   margin-top: 19px;
-  color: var(--lp-sage);
+  color: #426F5D;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: .8px;
@@ -604,7 +603,7 @@
 
 .feature-card p {
   min-height: 58px;
-  color: #829187;
+  color: #405D4B;
   font-size: 11px;
   line-height: 1.8;
 }
@@ -621,7 +620,7 @@
   font-weight: 800;
 }
 
-/* ================= WHY MEDORA ================= */
+/* WHY MEDORA */
 
 .why-medora {
   padding: 100px 10%;
@@ -661,13 +660,13 @@
 
 .why-highlights small {
   margin-top: 4px;
-  color: var(--lp-text);
+  color: #405D4B;
   font-size: 11px;
 }
 
 /* MEDICINE STICKER */
 
-.why-owl.medicine-sticker {
+.why-owl {
   min-height: 360px;
   position: relative;
   display: flex;
@@ -687,24 +686,17 @@
   border-radius: 42px;
   color: var(--lp-green);
   background: #FFFCF6;
-  box-shadow: 0 15px 35px rgba(38,61,50,.10);
-  transform: rotate(-9deg);
+  box-shadow: 0 15px 35px rgba(38,61,50,.12);
 }
 
-.sticker-circle svg {
-  filter: drop-shadow(0 5px 5px rgba(38,61,50,.12));
-}
-
-.medicine-sticker > span {
-  padding: 10px 18px;
-  border-radius: 30px;
-  background: white;
-  color: var(--lp-green);
-  font-size: 11px;
+.medicine-sticker > span,
+.report-sticker > span {
+  color: #263D32;
+  font-size: 13px;
   font-weight: 800;
 }
 
-/* ================= CTA ================= */
+/* CTA */
 
 .landing-cta {
   min-height: 365px;
@@ -723,7 +715,7 @@
 }
 
 .cta-eyebrow {
-  color: #C5DEC9;
+  color: #E0EEE1;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.6px;
@@ -737,7 +729,7 @@
 }
 
 .cta-content p {
-  color: #D5E4D8;
+  color: #F0F5EF;
   font-size: 13px;
 }
 
@@ -758,59 +750,25 @@
 
 .cta-owl.report-sticker {
   position: absolute;
-  width: 180px;
-  height: 210px;
-  right: 14%;
-  bottom: 35px;
+  width: 275px;
+  height: 315px;
+  right: 12%;
+  bottom: -12px;
   z-index: 2;
-  display: grid;
-  place-items: center;
-  background: transparent;
-}
-
-.report-sticker-paper {
-  width: 125px;
-  height: 155px;
-  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: 12px;
-  border: 3px solid #F4EDE1;
-  border-radius: 18px;
-  background: #FFFCF6;
+  align-items: center;
+  gap: 17px;
+}
+
+.report-sticker .sticker-circle {
+  width: 145px;
+  height: 145px;
   color: var(--lp-green);
-  box-shadow: 0 15px 30px rgba(0,0,0,.15);
-  transform: rotate(8deg);
+  background: #FFFCF6;
+  border-radius: 38px;
 }
-
-.report-lines {
-  display: grid;
-  gap: 6px;
-  width: 55px;
-}
-
-.report-lines i {
-  height: 4px;
-  border-radius: 5px;
-  background: #C8DCC9;
-}
-
-.report-lines i:last-child {
-  width: 65%;
-}
-
-.report-check {
-  position: absolute;
-  right: -13px;
-  bottom: -12px;
-  color: #A8D5BC;
-  background: #345A47;
-  border-radius: 50%;
-}
-
-/* CTA DECORATIONS */
 
 .cta-decoration {
   position: absolute;
@@ -832,7 +790,7 @@
   bottom: -180px;
 }
 
-/* ================= FOOTER ================= */
+/* FOOTER */
 
 .landing-footer {
   padding: 40px 8% 20px;
@@ -845,7 +803,7 @@
 
 .landing-footer > p {
   margin: 14px 0 28px;
-  color: var(--lp-text);
+  color: #405D4B;
   font-size: 12px;
 }
 
@@ -855,7 +813,7 @@
   display: flex;
   justify-content: space-between;
   gap: 15px;
-  color: #829187;
+  color: #405D4B;
   font-size: 10px;
 }
 
@@ -865,10 +823,9 @@
   text-decoration: none;
 }
 
-/* ================= TABLET ================= */
+/* TABLET */
 
 @media(max-width:1050px) {
-
   .landing-hero {
     padding-left: 6%;
     padding-right: 6%;
@@ -898,13 +855,11 @@
   .floating-medicine {
     right: -5%;
   }
-
 }
 
-/* ================= MOBILE ================= */
+/* MOBILE */
 
 @media(max-width:700px) {
-
   .landing-navbar {
     min-height: 72px;
     padding: 12px 5%;
@@ -916,8 +871,8 @@
   }
 
   .logo-symbol {
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
   }
 
   .landing-nav-links {
@@ -1079,13 +1034,13 @@
     gap: 40px;
   }
 
-  .why-owl.medicine-sticker {
-    min-height: 270px;
+  .why-owl {
+    min-height: 300px;
   }
 
   .sticker-circle {
-    width: 125px;
-    height: 125px;
+    width: 135px;
+    height: 135px;
   }
 
   .landing-cta {
@@ -1101,33 +1056,32 @@
   }
 
   .cta-owl.report-sticker {
-    width: 140px;
-    height: 155px;
+    width: 190px;
+    height: 205px;
     right: 50%;
-    bottom: 10px;
+    bottom: -7px;
     transform: translateX(50%);
   }
 
-  .report-sticker-paper {
-    width: 95px;
-    height: 120px;
+  .report-sticker .sticker-circle {
+    width: 105px;
+    height: 105px;
+    border-radius: 28px;
   }
 
-  .report-sticker-paper > svg:first-child {
-    width: 48px;
-    height: 48px;
+  .report-sticker .sticker-circle svg {
+    width: 58px;
+    height: 58px;
   }
 
   .landing-footer {
     padding: 35px 6% 18px;
   }
-
 }
 
-/* ================= SMALL MOBILE ================= */
+/* SMALL MOBILE */
 
 @media(max-width:390px) {
-
   .features-grid {
     grid-template-columns: 1fr;
   }
@@ -1151,13 +1105,11 @@
   .landing-logo small {
     font-size: 7px;
   }
-
 }
 
-/* ================= ACCESSIBILITY ================= */
+/* ACCESSIBILITY */
 
 @media(prefers-reduced-motion:reduce) {
-
   .landing-page *,
   .landing-page *::before,
   .landing-page *::after {
@@ -1166,5 +1118,43 @@
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
   }
+}
+/* Darker and clearer small text */
+:root {
+  --lp-text: #354238;
+}
 
+/* Paragraphs and descriptions */
+.landing-page p,
+.landing-page small,
+.landing-page .section-description,
+.landing-page .feature-description,
+.landing-page .about-description,
+.landing-page .why-description {
+  color: #354238;
+}
+
+/* Navbar links */
+.nav-links a {
+  color: #354238;
+}
+
+/* Feature card text */
+.feature-card p,
+.feature-card span {
+  color: #354238;
+}
+
+/* Footer text */
+.footer-links a,
+.footer-bottom,
+.footer-description {
+  color: #354238;
+}
+
+/* Small labels and captions */
+.hero-label,
+.why-owl span,
+.cta-owl span {
+  color: #354238;
 }
