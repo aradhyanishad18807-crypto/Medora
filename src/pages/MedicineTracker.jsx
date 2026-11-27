@@ -7,6 +7,8 @@ import {
 } from "lucide-react";
 import "./MedicineTracker.css";
 
+import { createPortal } from "react-dom";
+
 const STORE = "medora_dashboard_medicines";
 
 const todayKey = () => {
@@ -139,107 +141,282 @@ const readPhoto = (file) =>
     reader.readAsDataURL(file);
   });
 
+// ---------- Voice parsing (Hindi / English / Hinglish) ----------
+const normSpeech = (s) =>
+  String(s)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\u093c/g, "")
+    .replace(/\u0901/g, "\u0902");
+
+const SPEECH_WORDS = {};
+const addWords = (canon, list) =>
+  list.forEach((w) => {
+    SPEECH_WORDS[normSpeech(w)] = canon;
+  });
+
+// numbers (English, Roman Hindi, Devanagari)
+addWords("1", ["one", "ek", "एक"]);
+addWords("2", ["two", "do", "दो"]);
+addWords("3", ["three", "teen", "तीन"]);
+addWords("4", ["four", "char", "chaar", "चार"]);
+addWords("5", ["five", "paanch", "panch", "पांच", "पाँच"]);
+addWords("6", ["six", "chhe", "chhah", "cheh", "छह", "छे"]);
+addWords("7", ["seven", "saat", "सात"]);
+addWords("8", ["eight", "aath", "आठ"]);
+addWords("9", ["nine", "nau", "नौ"]);
+addWords("10", ["ten", "das", "दस"]);
+addWords("11", ["eleven", "gyarah", "ग्यारह"]);
+addWords("12", ["twelve", "barah", "baarah", "बारह"]);
+addWords("0.5", ["half", "aadha", "adha", "aadhi", "आधा", "आधी"]);
+addWords("1 times", ["once"]);
+addWords("2 times", ["twice"]);
+addWords("3 times", ["thrice"]);
+
+// parts of the day
+addWords("morning", ["morning", "subah", "subha", "सुबह", "सवेरे", "savere"]);
+addWords("noon", ["noon", "afternoon", "dopahar", "दोपहर"]);
+addWords("evening", ["evening", "shaam", "sham", "शाम"]);
+addWords("night", ["night", "raat", "रात", "raatri"]);
+addWords("baje", ["baje", "bajey", "bajay", "बजे"]);
+
+// duration / frequency
+addWords("day", ["day", "days", "din", "दिन"]);
+addWords("week", ["week", "weeks", "hafta", "hafte", "haftey", "hafton", "हफ्ता", "हफ्ते", "हफ्तों", "सप्ताह", "saptah"]);
+addWords("month", ["month", "months", "mahina", "mahine", "mahino", "महीना", "महीने", "महीनों"]);
+addWords("weekly", ["weekly", "saptahik", "साप्ताहिक"]);
+addWords("daily", ["daily", "rozana", "roz", "roj", "रोज", "रोजाना", "everyday"]);
+addWords("every", ["every", "each", "har", "हर", "per"]);
+addWords("times", ["time", "times", "baar", "bar", "बार"]);
+
+// dose units
+addWords("tablet", ["tablet", "tablets", "tab", "tabs", "goli", "goliyan", "goliyaan", "gooli", "गोली", "गोलियां", "टैबलेट", "टेबलेट"]);
+addWords("capsule", ["capsule", "capsules", "capsul", "कैप्सूल"]);
+addWords("ml", ["ml", "मिली", "एमएल", "millilitre", "milliliter", "मिलीलीटर"]);
+addWords("spoon", ["spoon", "spoons", "teaspoon", "tsp", "chammach", "chamach", "चम्मच"]);
+addWords("drop", ["drop", "drops", "boond", "बूंद"]);
+
+// food notes
+addWords("khane", ["khane", "खाने"]);
+addWords("khana", ["khana", "खाना"]);
+addWords("baad", ["baad", "bad", "बाद"]);
+addWords("pehle", ["pehle", "pahle", "पहले"]);
+addWords("khali", ["khali", "खाली"]);
+addWords("pet", ["pet", "पेट"]);
+addWords("ke", ["ke", "के"]);
+addWords("se", ["se", "से"]);
+
+const SPEECH_STOPWORDS = new Set(
+  [
+    // English
+    "take", "taking", "medicine", "medicines", "medication", "tablet", "capsule",
+    "ml", "spoon", "drop", "at", "on", "for", "a", "an", "the", "in", "of", "to",
+    "and", "with", "my", "me", "i", "need", "want", "please", "reminder", "remind",
+    "set", "add", "daily", "every", "day", "week", "month", "weekly", "times",
+    "morning", "noon", "evening", "night", "baje", "am", "pm", "after", "before",
+    "food", "meal", "meals", "khane", "khana", "baad", "pehle", "ke", "se", "khali",
+    "pet", "empty", "stomach", "is", "it", "this", "that", "then", "also", "from",
+    "until", "till", "tonight", "today",
+    // Roman Hindi
+    "kar", "karo", "karna", "karein", "lena", "lene", "leni", "lo", "hai", "hain",
+    "hu", "hoon", "mujhe", "mere", "meri", "mera", "hamara", "ko", "ka", "ki", "me",
+    "mein", "mai", "par", "pe", "tak", "aur", "ya", "bhi", "ye", "yeh", "wo", "woh",
+    "dawa", "dawai", "davai", "dawaiyan", "yaad", "dilana", "dilao", "lagao",
+    // Devanagari
+    "दवा", "दवाई", "दवाइयां", "लेना", "लेनी", "लेने", "लो", "है", "हैं", "हूं",
+    "मुझे", "मेरी", "मेरा", "मेरे", "को", "का", "की", "में", "मे", "पर", "तक",
+    "और", "या", "भी", "ये", "यह", "वो", "वह", "याद", "दिलाना", "दिलाओ",
+    "रिमाइंडर", "सेट", "करो", "करना", "कर", "रात्रि"
+  ].map(normSpeech)
+);
+
+const PERIOD_LABEL = {
+  morning: "Morning",
+  noon: "Noon",
+  evening: "Evening",
+  night: "Night"
+};
+const PERIOD_RE = "morning|noon|evening|night";
+
+// Reads a spoken sentence and returns ONLY the fields it could find.
 function parseVoiceText(raw) {
-  const value = raw.toLowerCase();
-  const result = emptyDraft();
+  const result = {
+    name: "",
+    dose: "",
+    times: [],
+    timesPerDay: 0,
+    duration: "",
+    customDuration: "",
+    frequency: "",
+    period: "",
+    note: ""
+  };
 
-  const timeMatches = [];
-  const timeRegex =
-    /(?:subah|morning|noon|dopahar|afternoon|shaam|evening|raat|night)?\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*(?:baje|bajey|o'clock)?/gi;
+  const text = normSpeech(raw)
+    .replace(/[०-९]/g, (d) => String("०१२३४५६७८९".indexOf(d)))
+    .replace(/\ba\.m\.?/g, " am ")
+    .replace(/\bp\.m\.?/g, " pm ")
+    .replace(/o['’]clock/g, " baje ")
+    .replace(/[,!?;।"“”]/g, " ")
+    .replace(/[:.](?!\d)/g, " ")
+    .replace(/(\d)(?=[^\d\s:.])/g, "$1 ");
 
-  let match;
+  const tokens = text
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => SPEECH_WORDS[w] ?? w);
 
-  while ((match = timeRegex.exec(value)) !== null) {
-    const phrase = match[0].trim();
-    const number = Number(match[1]);
-    const minute = Number(match[2] || 0);
-    const suffix = match[3];
+  let canon = ` ${tokens.join(" ")} `;
 
-    const hasTimeWord =
-      /baje|bajey|o'clock|am|pm|subah|morning|dopahar|noon|afternoon|shaam|evening|raat|night/.test(
-        phrase
-      );
+  // part of the day (looked at before anything is removed)
+  const periods = [
+    ...new Set([...canon.matchAll(/\b(morning|noon|evening|night)\b/g)].map((m) => m[1]))
+  ];
+  if (periods.length) result.period = PERIOD_LABEL[periods[0]];
 
-    if (!hasTimeWord || number < 1 || number > 12 || minute > 59) {
-      continue;
+  // weekly / daily
+  if (/\b(?:every week|weekly|times (?:a|per|every) week)\b/.test(canon)) {
+    result.frequency = "Weekly";
+  } else if (/\b(?:daily|every day)\b/.test(canon)) {
+    result.frequency = "Daily";
+  }
+
+  // food note
+  if (/\b(?:after (?:food|meal|meals)|(?:khane|khana) (?:ke )?(?:baad|bad))\b/.test(canon)) {
+    result.note = "Take after food";
+  } else if (
+    /\b(?:before (?:food|meal|meals)|(?:khane|khana) (?:se )?(?:pehle|pahle)|khali pet|empty stomach)\b/.test(canon)
+  ) {
+    result.note = "Take before food";
+  }
+
+  // dose: "1 tablet", "5 ml", "2 goli"
+  const doseMatch = canon.match(/(\d+(?:\.\d+)?)\s+(tablet|capsule|ml|spoon|drop)\b/);
+  if (doseMatch) {
+    const amount = Number(doseMatch[1]);
+    const unit = doseMatch[2];
+    result.dose = `${amount} ${unit}${amount > 1 && unit !== "ml" ? "s" : ""}`;
+    canon = canon.replace(doseMatch[0], " ");
+  }
+
+  // duration: "5 days", "2 weeks", "1 month", "for a week"
+  let amount = 0;
+  let unit = "";
+  const d1 = canon.match(/(\d+)\s+(day|week|month)\b/);
+  const d2 = canon.match(/\bfor a (day|week|month)\b/);
+  if (d1) {
+    amount = Number(d1[1]);
+    unit = d1[2];
+    canon = canon.replace(d1[0], " ");
+  } else if (d2) {
+    amount = 1;
+    unit = d2[1];
+    canon = canon.replace(d2[0], " ");
+  }
+  if (amount) {
+    const days = amount * (unit === "week" ? 7 : unit === "month" ? 30 : 1);
+    if (days >= 1 && days <= 3650) {
+      if ([1, 2, 7, 30].includes(days)) {
+        result.duration = `${days} days`;
+      } else {
+        result.duration = "Custom";
+        result.customDuration = `${days} days`;
+      }
     }
+  }
 
-    let hour = number;
+  // how many times a day: "2 times", "twice", "teen baar"
+  const freq = canon.match(/(\d+)\s+times\b/);
+  if (freq) {
+    result.timesPerDay = Math.min(8, Math.max(1, Number(freq[1])));
+    canon = canon.replace(freq[0], " ");
+  }
 
-    if (suffix === "pm" && hour < 12) hour += 12;
-    if (suffix === "am" && hour === 12) hour = 0;
+  // clock times
+  const timeRe = new RegExp(
+    `(?:\\b(${PERIOD_RE})\\s+)?(?<![\\d.:])(\\d{1,2})(?::(\\d{2}))?(?!\\d)\\s*(am|pm)?\\s*(baje)?(?:\\s+(${PERIOD_RE})\\b(?!\\s*\\d))?`,
+    "g"
+  );
+  const matched = [];
+  let m;
+  while ((m = timeRe.exec(canon)) !== null) {
+    const [full, pre, hh, mm, ap, baje, suf] = m;
+    if (!(pre || suf || ap || baje || mm)) continue;
 
-    if (!suffix) {
-      if (/raat|night|shaam|evening/.test(phrase) && hour < 12) {
-        hour += 12;
-      }
+    let hour = Number(hh);
+    const minute = Number(mm || 0);
+    if (hour > 23 || minute > 59) continue;
+    if ((ap || pre || suf) && hour > 12) continue;
 
-      if (/subah|morning/.test(phrase) && hour === 12) {
-        hour = 0;
-      }
+    const p = pre || suf || "";
+    if (ap === "pm" && hour < 12) hour += 12;
+    else if (ap === "am" && hour === 12) hour = 0;
+    else if (!ap) {
+      if (p === "noon" && hour < 7) hour += 12;
+      else if (p === "evening" && hour < 12) hour += 12;
+      else if (p === "night") {
+        if (hour === 12) hour = 0;
+        else if (hour >= 6 && hour < 12) hour += 12;
+      } else if (p === "morning" && hour === 12) hour = 0;
     }
 
     const time = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+    if (!result.times.includes(time)) result.times.push(time);
+    matched.push(full);
+  }
+  matched.forEach((full) => {
+    canon = canon.replace(full, " ");
+  });
+  result.times.sort();
 
-    if (!timeMatches.includes(time)) timeMatches.push(time);
+  // "subah aur raat" with no clock time = 2 doses, times still to be filled
+  if (!freq && !result.times.length && periods.length > 1) {
+    result.timesPerDay = periods.length;
   }
 
-  if (timeMatches.length) {
-    result.times = timeMatches;
-    result.doseCount = String(timeMatches.length);
-  }
-
-  if (/raat|night/.test(value)) result.period = "Night";
-  else if (/shaam|evening/.test(value)) result.period = "Evening";
-  else if (/dopahar|noon|afternoon/.test(value)) result.period = "Noon";
-  else if (/subah|morning/.test(value)) result.period = "Morning";
-
-  if (/weekly|every week|hafte mein|haftay mein|har hafte/.test(value)) {
-    result.frequency = "Weekly";
-  }
-
-  const durationMatch = value.match(
-    /(\d+)\s*(day|days|din|week|weeks|hafta|month|months|mahina)/i
-  );
-
-  if (durationMatch) {
-    const amount = Number(durationMatch[1]);
-    const unit = durationMatch[2].toLowerCase();
-
-    if (/week|hafta/.test(unit)) result.duration = `${amount * 7} days`;
-    else if (/month|mahina/.test(unit)) result.duration = `${amount * 30} days`;
-    else result.duration = `${amount} days`;
-  } else if (/one week|ek hafta/.test(value)) {
-    result.duration = "7 days";
-  } else if (/one month|ek mahina/.test(value)) {
-    result.duration = "30 days";
-  } else if (/one day|ek din/.test(value)) {
-    result.duration = "1 day";
-  }
-
-  const doseMatch = value.match(
-    /(\d+(?:\.\d+)?)\s*(tablet|tablets|tab|tabs|ml|capsule|capsules|spoon|spoons)/
-  );
-
-  if (doseMatch) {
-    result.dose = `${doseMatch[1]} ${doseMatch[2]}`;
-  }
-
-  const removeWords =
-    /\b(take|medicine|medication|tablet|tablets|daily|every day|weekly|every week|roz|roj|subah|morning|noon|dopahar|afternoon|shaam|evening|raat|night|baje|bajey|at|on|for|please|reminder|remind me|mujhe|dawa|ki|ka|ko|lene|leni|hai|rozana|after food|before food)\b/gi;
-
-  let name = raw
-    .replace(removeWords, " ")
-    .replace(/\d{1,2}(?::\d{2})?\s*(am|pm)?/gi, " ")
-    .replace(/\d+(?:\.\d+)?\s*(tablet|tablets|tab|tabs|ml|capsule|capsules|spoon|spoons)/gi, " ")
-    .replace(/[.,!?]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  if (name.length > 1) result.name = name;
+  // medicine name = whatever words are left over
+  const rest = canon.split(/\s+/).filter(Boolean);
+  const nameTokens = [];
+  rest.forEach((tok, i) => {
+    if (SPEECH_STOPWORDS.has(tok)) return;
+    if (tok === "mg") {
+      if (nameTokens.length) nameTokens.push(tok);
+      return;
+    }
+    if (/\d/.test(tok)) {
+      if (/^\d{3,}$/.test(tok) || rest[i + 1] === "mg") nameTokens.push(tok);
+      return;
+    }
+    nameTokens.push(tok);
+  });
+  result.name = nameTokens
+    .slice(0, 4)
+    .join(" ")
+    .replace(/^./, (c) => c.toUpperCase());
 
   return result;
 }
+
+// Puts newly heard times into empty slots first, so a 2nd sentence can fill gaps.
+const mergeTimes = (oldTimes, newTimes, perDay) => {
+  const result = [...oldTimes];
+  newTimes.forEach((t) => {
+    if (result.includes(t)) return;
+    const empty = result.findIndex((x) => !x);
+    if (empty >= 0) result[empty] = t;
+    else result.push(t);
+  });
+  while (result.length < perDay) result.push("");
+  return result.slice(0, 8);
+};
+
+const blankVoiceDraft = () => ({
+  ...emptyDraft(),
+  times: [""],
+  doseCount: "1",
+  duration: ""
+});
+
 
 export default function MedicineTracker({ language = "English" }) {
   const hindi = language === "Hindi";
@@ -295,121 +472,14 @@ export default function MedicineTracker({ language = "English" }) {
   const [customAudioName, setCustomAudioName] = useState("");
   const [playingSound, setPlayingSound] = useState(false);
   const [alarm, setAlarm] = useState(null);
+  const [voiceLang, setVoiceLang] = useState(hindi ? "hi-IN" : "en-IN");
+  const [voiceChecked, setVoiceChecked] = useState(false);
 
   // Save medicines and notify Dashboard about changes.
   useEffect(() => {
     localStorage.setItem(STORE, JSON.stringify(medicines));
     window.dispatchEvent(new Event("medora-medicines-updated"));
   }, [medicines]);
-
-// MEDORA automatic medicine reminder scheduler
-useEffect(() => {
-  const checkReminders = () => {
-    
-
-    const now = new Date();
-
-    const currentDate = todayKey();
-
-    const currentTime =
-      `${String(now.getHours()).padStart(2, "0")}:` +
-      `${String(now.getMinutes()).padStart(2, "0")}`;
-
-    const notified = getNotifiedReminders();
-
-    let updatedNotified = false;
-
-    medicines.forEach((medicine) => {
-      // Skip expired medicines
-      if (medicine.endDate && medicine.endDate < currentDate) {
-        return;
-      }
-
-      // Skip medicines that have not started
-      if (medicine.startDate && medicine.startDate > currentDate) {
-        return;
-      }
-
-      // Weekly schedule
-      if (
-        medicine.frequency === "Weekly" &&
-        !isWeeklyReminderDay(medicine.startDate, currentDate)
-      ) {
-        return;
-      }
-
-      const times = medicine.times?.length
-        ? medicine.times
-        : [medicine.time];
-
-      times.forEach((time) => {
-        if (!time || time !== currentTime) return;
-        try {
-          new Notification("MEDORA - Medicine Reminder", {
-            body: `Time to take ${medicine.name} (${medicine.dose}).`,
-            icon: "/favicon.ico",
-            tag: reminderKey
-          });
-
-          notified.push(reminderKey);
-          updatedNotified = true;
-        } catch (error) {
-          console.error("Reminder notification failed:", error);
-        }
-        // Skip if already taken
-        const taken = (medicine.history || []).some(
-          (entry) =>
-            entry.date === currentDate &&
-            entry.time === time &&
-            entry.status === "Taken"
-        );
-
-        if (taken) return;
-
-        const reminderKey =
-          `${medicine.id}_${currentDate}_${time}`;
-
-        // Prevent duplicate notifications
-        if (notified.includes(reminderKey)) return;
-
-        try {
-          new Notification("MEDORA - Medicine Reminder", {
-            body: `Time to take ${medicine.name} (${medicine.dose}).`,
-            icon: "/favicon.ico",
-            tag: reminderKey
-          });
-
-          notified.push(reminderKey);
-          updatedNotified = true;
-        } catch (error) {
-          console.error("Reminder notification failed:", error);
-        }
-      });
-    });
-
-    if (updatedNotified) {
-      // Keep only recent notification records
-      localStorage.setItem(
-        NOTIFIED_STORE,
-        JSON.stringify(notified.slice(-500))
-      );
-    }
-  };
-
-  // Check immediately and then every 15 seconds
-  checkReminders();
-
-  const interval = window.setInterval(checkReminders, 15000);
-
-  return () => window.clearInterval(interval);
-}, [medicines]);
-
-
-  useEffect(() => {
-    return () => {
-      if (customAudio) URL.revokeObjectURL(customAudio);
-    };
-  }, [customAudio]);
 
   const activeMedicines = useMemo(
     () => medicines.filter((m) => !m.endDate || m.endDate >= todayKey()),
@@ -432,11 +502,89 @@ useEffect(() => {
     [medicines]
   );
 
+  // MEDORA automatic medicine reminder scheduler
+  useEffect(() => {
+    const checkReminders = () => {
+      const now = new Date();
+      const currentDate = todayKey();
+      const currentTime =
+        `${String(now.getHours()).padStart(2, "0")}:` +
+        `${String(now.getMinutes()).padStart(2, "0")}`;
+
+      const notified = getNotifiedReminders();
+      let updatedNotified = false;
+
+      medicines.forEach((medicine) => {
+        if (medicine.endDate && medicine.endDate < currentDate) return;
+        if (medicine.startDate && medicine.startDate > currentDate) return;
+
+        if (
+          medicine.frequency === "Weekly" &&
+          !isWeeklyReminderDay(medicine.startDate, currentDate)
+        ) {
+          return;
+        }
+
+        const times = medicine.times?.length ? medicine.times : [medicine.time];
+
+        times.forEach((time) => {
+          if (!time || time !== currentTime) return;
+
+          const taken = (medicine.history || []).some(
+            (entry) =>
+              entry.date === currentDate &&
+              entry.time === time &&
+              entry.status === "Taken"
+          );
+          if (taken) return;
+
+          const reminderKey = `${medicine.id}_${currentDate}_${time}`;
+          if (notified.includes(reminderKey)) return;
+
+          // Popup + sound
+          setAlarm({ id: medicine.id, name: medicine.name, dose: medicine.dose, time });
+          playTone();
+
+          // System notification (only if allowed)
+          try {
+            if ("Notification" in window && Notification.permission === "granted") {
+              new Notification("MEDORA - Medicine Reminder", {
+                body: `Time to take ${medicine.name} (${medicine.dose}).`,
+                icon: "/favicon.ico",
+                tag: reminderKey
+              });
+            }
+          } catch (error) {
+            console.error("Reminder notification failed:", error);
+          }
+
+          notified.push(reminderKey);
+          updatedNotified = true;
+        });
+      });
+
+      if (updatedNotified) {
+        localStorage.setItem(NOTIFIED_STORE, JSON.stringify(notified.slice(-500)));
+      }
+    };
+
+    checkReminders();
+    const interval = window.setInterval(checkReminders, 15000);
+    return () => window.clearInterval(interval);
+  }, [medicines, sound, customAudio]);
+
+  useEffect(() => {
+    return () => {
+      if (customAudio) URL.revokeObjectURL(customAudio);
+    };
+  }, [customAudio]);
+
   const updateDraft = (key, value) => {
     setDraft((old) => ({ ...old, [key]: value }));
   };
 
   const openWizard = () => {
+    setVoiceChecked(false);
     setMethod("guided");
     setEditingId(null);
     setDraft(emptyDraft());
@@ -448,12 +596,42 @@ useEffect(() => {
 
   const openVoice = () => {
     setMethod("voice");
+    setVoiceChecked(false);
     setEditingId(null);
-    setDraft(emptyDraft());
+    setDraft(blankVoiceDraft());
     setVoiceText("");
     setShowWizard(false);
     setReviewOpen(false);
     setMessage("");
+  };
+
+  // Fills only the fields the sentence contained; the rest stay empty (and get flagged).
+  const applyVoice = (transcript) => {
+    const found = parseVoiceText(transcript);
+
+    setDraft((old) => {
+      const next = { ...old };
+
+      if (found.name) next.name = found.name;
+      if (found.dose) next.dose = found.dose;
+      if (found.duration) {
+        next.duration = found.duration;
+        next.customDuration = found.customDuration || "";
+      }
+      if (found.frequency) next.frequency = found.frequency;
+      if (found.period) next.period = found.period;
+      if (found.note && !old.note) next.note = found.note;
+
+      if (found.times.length || found.timesPerDay) {
+        const times = mergeTimes(old.times, found.times, found.timesPerDay);
+        next.times = times;
+        next.doseCount = String(times.length);
+      }
+
+      return next;
+    });
+
+    setVoiceChecked(true);
   };
 
   const startVoice = () => {
@@ -470,15 +648,25 @@ useEffect(() => {
     }
 
     const recognition = new SpeechRecognition();
-    recognition.lang = hindi ? "hi-IN" : "en-IN";
+    recognition.lang = voiceLang;
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
 
     recognition.onstart = () => setListening(true);
     recognition.onend = () => setListening(false);
 
-    recognition.onerror = () => {
+    recognition.onerror = (event) => {
       setListening(false);
+
+      if (event?.error === "no-speech") {
+        setMessage(
+          hindi
+            ? "कुछ सुनाई नहीं दिया, दोबारा बोलें।"
+            : "I couldn't hear anything. Please try again."
+        );
+        return;
+      }
+
       setMessage(
         hindi
           ? "माइक की अनुमति दें और दोबारा कोशिश करें।"
@@ -489,7 +677,7 @@ useEffect(() => {
     recognition.onresult = (event) => {
       const transcript = event.results[0][0].transcript;
       setVoiceText(transcript);
-      setDraft((old) => ({ ...old, ...parseVoiceText(transcript) }));
+      applyVoice(transcript);
       setMessage("");
     };
 
@@ -604,6 +792,7 @@ useEffect(() => {
       frequency: medicine.frequency || "Daily"
     });
 
+    setVoiceChecked(false);
     setEditingId(medicine.id);
     setMethod(medicine.source === "voice" ? "voice" : "guided");
     setShowWizard(false);
@@ -653,7 +842,8 @@ useEffect(() => {
     setReviewOpen(false);
     setShowWizard(false);
     setEditingId(null);
-    setDraft(emptyDraft());
+    setDraft(method === "voice" ? blankVoiceDraft() : emptyDraft());
+    setVoiceChecked(false);
     setVoiceText("");
 
     setMessage(
@@ -862,8 +1052,28 @@ useEffect(() => {
     }
   ];
 
+  const missingLabels = () => {
+    const labels = {
+      name: words.name,
+      dose: words.dose,
+      times: hindi ? "दवाई का समय" : "Dose time",
+      duration: words.duration
+    };
+
+    return missingFields()
+      .filter((key) => labels[key])
+      .map((key) => labels[key]);
+  };
+
+  const fieldStyle = (isEmpty) =>
+    isEmpty && (voiceChecked || message)
+      ? { borderColor: "#d93025", outline: "1px solid #d93025" }
+      : undefined;
+
+  const requiredStar = <b style={{ color: "#d93025" }}> *</b>;
+
   const renderFieldStatus = (key) =>
-    message && missingFields().includes(key) ? (
+    (message || voiceChecked) && missingFields().includes(key) ? (
       <small className="mt-field-error">{words.fill}</small>
     ) : null;
 
@@ -871,12 +1081,68 @@ useEffect(() => {
 
   return (
     <div className="medicine-tracker-page">
+      <button
+  type="button"
+  onClick={() => {
+    setAlarm({ id: null, name: "Test Medicine", dose: "1 tablet", time: "now" });
+    playTone();
+  }}
+  style={{
+    position: "fixed", right: 20, bottom: 20, zIndex: 9998,
+    padding: "14px 20px", borderRadius: 14, border: "none",
+    background: "#168A74", color: "#fff", fontSize: 16,
+    fontWeight: 700, cursor: "pointer"
+  }}
+>
+  🔔 Test Alarm
+</button>
+{alarm && createPortal(
+  <div
+    style={{
+      position: "fixed", inset: 0, background: "rgba(0,0,0,.55)",
+      display: "flex", alignItems: "center", justifyContent: "center",
+      zIndex: 2147483647
+    }}
+  >
+    <div
+      style={{
+        background: "#fff", color: "#111", padding: 28, borderRadius: 18,
+        textAlign: "center", minWidth: 290,
+        boxShadow: "0 20px 60px rgba(0,0,0,.35)"
+      }}
+    >
+      <Bell size={38} />
+      <h2 style={{ margin: "10px 0 4px" }}>💊 {alarm.name}</h2>
+      <p style={{ margin: "0 0 16px" }}>
+        Time to take {alarm.dose}{" "}
+        {alarm.time !== "now" ? `(${formatTime(alarm.time)})` : ""}
+      </p>
+      <button
+        className="mt-primary-btn"
+        onClick={() => {
+          if (alarm.id) markTaken(alarm.id, alarm.time);
+          setAlarm(null);
+        }}
+      >
+        <Check size={16} /> {words.taken}
+      </button>
+      <button
+        className="mt-outline-btn"
+        style={{ marginLeft: 8 }}
+        onClick={() => setAlarm(null)}
+      >
+        OK
+      </button>
+    </div>
+  </div>,
+  document.body
+)}
       <div className="mt-heading">
         <div className="mt-heading-copy">
           <span className="mt-eyebrow">
             <Sparkles size={14} /> MEDORA CARE
           </span>
-          <h1>Medicine Reminder</h1>
+         <h1>Stay on top of your meds,effortlessly!</h1>
           <p>{words.subtitle}</p>
           <div className="mt-notification-control">
             <span><Bell size={14} /> Browser notifications</span>
@@ -891,9 +1157,7 @@ useEffect(() => {
                 const permission = await Notification.requestPermission();
 
                 if (permission === "granted") {
-              if (permission === "granted") {
-  setMessage("Notifications enabled! MEDORA will remind you at your scheduled medicine times while the website is open.");
-}
+                  setMessage("Notifications enabled! MEDORA will remind you at your scheduled medicine times while the website is open.");
                 } else {
                   setMessage("Please allow notifications in browser settings.");
                 }
@@ -959,10 +1223,28 @@ useEffect(() => {
               <span className="mt-eyebrow">VOICE ASSISTANT</span>
               <h2>Tell MEDORA your reminder</h2>
               <p>
-                Example: "Paracetamol 1 tablet subah 8 baje roz 5 days."
+                Example: "Paracetamol 1 tablet subah 8 baje roz 5 din" or
+                "पैरासिटामोल 1 गोली सुबह 8 बजे रोज़ 5 दिन"
               </p>
             </div>
             <Mic size={28} />
+          </div>
+
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "0 0 10px" }}>
+            {[
+              ["hi-IN", "हिंदी / Hinglish"],
+              ["en-IN", "English"]
+            ].map(([code, label]) => (
+              <button
+                key={code}
+                type="button"
+                className={voiceLang === code ? "mt-primary-btn" : "mt-outline-btn"}
+                onClick={() => setVoiceLang(code)}
+                disabled={listening}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
           <button
@@ -981,33 +1263,56 @@ useEffect(() => {
             </div>
           )}
 
+          {voiceChecked &&
+            (missingFields().length ? (
+              <div className="mt-message">
+                <CircleAlert size={17} />{" "}
+                {hindi ? "ये जानकारी छूट गई है: " : "Still missing: "}
+                <strong>{missingLabels().join(", ")}</strong>
+                {hindi
+                  ? " — दोबारा बोलें या नीचे खुद भरें।"
+                  : " — speak again or fill it in below."}
+              </div>
+            ) : (
+              <div className="mt-message">
+                <CheckCircle2 size={17} />{" "}
+                {hindi
+                  ? "सारी जानकारी मिल गई! नीचे चेक करके आगे बढ़ें।"
+                  : "All details captured! Check below and continue."}
+              </div>
+            ))}
+
           <div className="mt-voice-fields">
             <label>
-              {words.name}
+              {words.name}{requiredStar}
               <input
                 value={draft.name}
                 onChange={(e) => updateDraft("name", e.target.value)}
                 placeholder={words.fill}
+                style={fieldStyle(!draft.name.trim())}
               />
               {renderFieldStatus("name")}
             </label>
 
             <label>
-              {words.dose}
+              {words.dose}{requiredStar}
               <input
                 value={draft.dose}
                 onChange={(e) => updateDraft("dose", e.target.value)}
                 placeholder="e.g. 1 tablet"
+                style={fieldStyle(!draft.dose.trim())}
               />
               {renderFieldStatus("dose")}
             </label>
 
             <label>
-              {words.duration}
+              {words.duration}{requiredStar}
               <select
                 value={draft.duration}
                 onChange={(e) => updateDraft("duration", e.target.value)}
+                style={fieldStyle(!getFinalDuration())}
               >
+                <option value="">{hindi ? "चुनें" : "Select duration"}</option>
                 {durationOptions.map((d) => (
                   <option key={d.label} value={`${d.days} days`}>
                     {d.label}
@@ -1015,6 +1320,7 @@ useEffect(() => {
                 ))}
                 <option value="Custom">Custom</option>
               </select>
+              {draft.duration !== "Custom" && renderFieldStatus("duration")}
             </label>
 
             {draft.duration === "Custom" && (
@@ -1055,11 +1361,12 @@ useEffect(() => {
             </label>
 
             <label>
-              First dose time
+              First dose time{requiredStar}
               <input
                 type="time"
                 value={draft.times[0] || ""}
                 onChange={(e) => updateDoseTime(0, e.target.value)}
+                style={fieldStyle(!draft.times[0])}
               />
               {renderFieldStatus("times")}
             </label>
@@ -1079,13 +1386,14 @@ useEffect(() => {
 
           {draft.times.slice(1).map((time, index) => (
             <label className="mt-extra-time" key={index}>
-              Dose {index + 2} time
+              Dose {index + 2} time{requiredStar}
               <input
                 type="time"
                 value={time}
                 onChange={(e) => updateDoseTime(index + 1, e.target.value)}
+                style={fieldStyle(!time)}
               />
-              {!time && message && renderFieldStatus("times")}
+              {!time && renderFieldStatus("times")}
             </label>
           ))}
 

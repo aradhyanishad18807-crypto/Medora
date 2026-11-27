@@ -23,12 +23,11 @@ const todayKey = () => {
 };
 
 const isTakenToday = (medicine) => {
-  return (
-    medicine.takenDate === todayKey() ||
-    (medicine.history || []).some(
-      (entry) => entry.date === todayKey() && entry.status === "Taken"
-    )
-  );
+  const times = (medicine.times?.length ? medicine.times : [medicine.time]).filter(Boolean);
+  const takenDoses = (medicine.history || []).filter(
+    (e) => e.date === todayKey() && e.status === "Taken"
+  ).length;
+  return times.length > 0 && takenDoses >= times.length;
 };
 
 
